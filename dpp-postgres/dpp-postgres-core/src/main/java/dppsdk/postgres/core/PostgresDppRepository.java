@@ -102,6 +102,11 @@ public final class PostgresDppRepository {
                 connection, versions.findCurrentByProductId(connection, productId)));
     }
 
+    public Optional<DigitalProductPassport> findCurrentByProductId(String productId, String economicOperatorId) {
+        return query("find current DPP by product and economic operator", connection -> readVersion(
+                connection, versions.findCurrentByProductId(connection, productId, economicOperatorId)));
+    }
+
     public Optional<DigitalProductPassport> findVersion(String dppId, long versionNo) {
         return query("find DPP version", connection -> readVersion(
                 connection, versions.findVersionByDppId(connection, dppId, versionNo)));
@@ -145,6 +150,16 @@ public final class PostgresDppRepository {
 
     public List<String> findAllActiveDppIds() {
         return query("find active DPP IDs", versions::findAllActiveDppIds);
+    }
+
+    public List<String> findAllActiveDppIds(String economicOperatorId) {
+        return query("find active DPP IDs by economic operator",
+                connection -> versions.findAllActiveDppIds(connection, economicOperatorId));
+    }
+
+    public List<String> findActiveDppIdsByProductIds(List<String> productIds, String economicOperatorId) {
+        return query("find active DPP IDs by products and economic operator",
+                connection -> versions.findActiveDppIdsByProductIds(connection, productIds, economicOperatorId));
     }
 
     public DppPage<String> findActiveDppIds(DppPageRequest request) {

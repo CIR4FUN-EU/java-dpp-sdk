@@ -106,7 +106,7 @@ The extractor helpers above stand for application code that reads the canonical 
 
 ## Optional lifecycle/change events
 
-Depend on `dpp.postgres:dpp-postgres-events`. Each write to a DPP can append an append-only audit record saying *what changed, to which revision, and when* — the trail you need to answer "who touched this passport and in what order" without reading every stored revision.
+Depend on `dpp.postgres:dpp-postgres-events`. A DPP write can append a lifecycle record with the action, revision and time. The event schema has no built-in actor field.
 
 ```mermaid
 flowchart LR
@@ -185,7 +185,7 @@ try (Connection connection = dataSource.getConnection()) {
 - `data` is a flat `Map<String, String>` stored as `jsonb`; a null map is stored as `{}`.
 - Events are indexed on `(dpp_id, occurred_at, id)` — per-DPP history reads are the intended access path, not cross-DPP scans.
 
-In the demo repository this is exposed through `DPP_REPO_EVENTS_ENABLED`; with events disabled, revisions, history and soft delete still work and the internal events endpoint returns 501.
+In the demo repository, `DPP_REPO_EVENTS_ENABLED` controls recording. When disabled, the demo-open API still supports revisions, history and soft delete, and its internal events endpoint returns 501. Secured mode keeps that endpoint unavailable.
 
 EN 18223 addresses tracking and logging DPP changes. `dpp-postgres-events` is this SDK's concrete PostgreSQL representation for those records; its Java types and table format are not claimed to be prescribed by the standard. Records do not contain complete DPP content, actor identity, or a changed-property diff, and they are not event sourcing or the EN 18222 Lifecycle API.
 
@@ -230,4 +230,4 @@ Requires JDK 17, plus Docker for the Testcontainers integration tests. Run from 
 ./mvnw -f dpp-postgres/pom.xml -pl dpp-postgres-core -am test   # one module only
 ```
 
-Model→batch→item automatic inheritance and relational hierarchy management are **future work**, not part of this release.
+Model→batch→item automatic inheritance and relational hierarchy management are **not implemented**.

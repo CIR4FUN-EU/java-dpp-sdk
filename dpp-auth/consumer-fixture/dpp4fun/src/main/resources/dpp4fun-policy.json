@@ -1,0 +1,16 @@
+{
+  "schemaVersion": "1",
+  "policyId": "synthetic-furniture-consumer",
+  "policyVersion": "1.0.0",
+  "semanticProfileId": "dpp4fun",
+  "semanticProfileVersion": "1.0.0",
+  "public": {
+    "allowedHeaderPaths": ["digitalProductPassportId"],
+    "allowedSemanticPaths": ["nameplate.brand"]
+  },
+  "roles": {
+    "MANUFACTURER": {"scope": "OWN_ORGANIZATION", "read": ["*"], "write": ["nameplate.brand", "header.dppStatus"]},
+    "RECYCLER": {"scope": "ANY", "read": ["nameplate.brand", "billOfMaterials.materialSet.*.name"]},
+    "MARKET_SURVEILLANCE_AUTHORITY": {"scope": "ANY", "read": ["*"]}
+  }
+}

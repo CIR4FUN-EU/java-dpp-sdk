@@ -1,0 +1,476 @@
+{
+  "realm": "cir4fun",
+  "enabled": true,
+  "clients": [
+    {
+      "clientId": "dpp-reader",
+      "enabled": true,
+      "protocol": "openid-connect",
+      "publicClient": false,
+      "secret": "demo-only-reader-secret",
+      "serviceAccountsEnabled": true,
+      "standardFlowEnabled": false,
+      "directAccessGrantsEnabled": false,
+      "protocolMappers": [
+        {
+          "name": "dpp-repository-audience",
+          "protocol": "openid-connect",
+          "protocolMapper": "oidc-audience-mapper",
+          "config": {
+            "included.client.audience": "dpp-repository",
+            "id.token.claim": "false",
+            "access.token.claim": "true"
+          }
+        },
+        {
+          "name": "dpp-organization",
+          "protocol": "openid-connect",
+          "protocolMapper": "oidc-usermodel-attribute-mapper",
+          "config": {
+            "user.attribute": "organization",
+            "claim.name": "organization",
+            "jsonType.label": "String",
+            "multivalued": "true",
+            "aggregate.attrs": "true",
+            "access.token.claim": "true",
+            "id.token.claim": "false",
+            "userinfo.token.claim": "false"
+          }
+        }
+      ]
+    },
+    {
+      "clientId": "dpp-field-editor",
+      "enabled": true,
+      "protocol": "openid-connect",
+      "publicClient": false,
+      "secret": "demo-only-field-editor-secret",
+      "serviceAccountsEnabled": true,
+      "standardFlowEnabled": false,
+      "directAccessGrantsEnabled": false,
+      "protocolMappers": [
+        {
+          "name": "dpp-repository-audience",
+          "protocol": "openid-connect",
+          "protocolMapper": "oidc-audience-mapper",
+          "config": {
+            "included.client.audience": "dpp-repository",
+            "id.token.claim": "false",
+            "access.token.claim": "true"
+          }
+        },
+        {
+          "name": "dpp-organization",
+          "protocol": "openid-connect",
+          "protocolMapper": "oidc-usermodel-attribute-mapper",
+          "config": {
+            "user.attribute": "organization",
+            "claim.name": "organization",
+            "jsonType.label": "String",
+            "multivalued": "true",
+            "aggregate.attrs": "true",
+            "access.token.claim": "true",
+            "id.token.claim": "false",
+            "userinfo.token.claim": "false"
+          }
+        }
+      ]
+    },
+    {
+      "clientId": "dpp-editor",
+      "enabled": true,
+      "protocol": "openid-connect",
+      "publicClient": false,
+      "secret": "demo-only-editor-secret",
+      "serviceAccountsEnabled": true,
+      "standardFlowEnabled": false,
+      "directAccessGrantsEnabled": false,
+      "protocolMappers": [
+        {
+          "name": "dpp-repository-audience",
+          "protocol": "openid-connect",
+          "protocolMapper": "oidc-audience-mapper",
+          "config": {
+            "included.client.audience": "dpp-repository",
+            "id.token.claim": "false",
+            "access.token.claim": "true"
+          }
+        },
+        {
+          "name": "dpp-organization",
+          "protocol": "openid-connect",
+          "protocolMapper": "oidc-usermodel-attribute-mapper",
+          "config": {
+            "user.attribute": "organization",
+            "claim.name": "organization",
+            "jsonType.label": "String",
+            "multivalued": "true",
+            "aggregate.attrs": "true",
+            "access.token.claim": "true",
+            "id.token.claim": "false",
+            "userinfo.token.claim": "false"
+          }
+        }
+      ]
+    },
+    {
+      "clientId": "foreign-reader",
+      "enabled": true,
+      "protocol": "openid-connect",
+      "publicClient": false,
+      "secret": "demo-only-foreign-secret",
+      "serviceAccountsEnabled": true,
+      "standardFlowEnabled": false,
+      "directAccessGrantsEnabled": false,
+      "protocolMappers": [
+        {
+          "name": "dpp-repository-audience",
+          "protocol": "openid-connect",
+          "protocolMapper": "oidc-audience-mapper",
+          "config": {
+            "included.client.audience": "dpp-repository",
+            "id.token.claim": "false",
+            "access.token.claim": "true"
+          }
+        },
+        {
+          "name": "dpp-organization",
+          "protocol": "openid-connect",
+          "protocolMapper": "oidc-usermodel-attribute-mapper",
+          "config": {
+            "user.attribute": "organization",
+            "claim.name": "organization",
+            "jsonType.label": "String",
+            "multivalued": "true",
+            "aggregate.attrs": "true",
+            "access.token.claim": "true",
+            "id.token.claim": "false",
+            "userinfo.token.claim": "false"
+          }
+        }
+      ]
+    },
+    {
+      "clientId": "dpp-recycler",
+      "enabled": true,
+      "protocol": "openid-connect",
+      "publicClient": false,
+      "secret": "demo-only-recycler-secret",
+      "serviceAccountsEnabled": true,
+      "standardFlowEnabled": false,
+      "directAccessGrantsEnabled": false,
+      "protocolMappers": [
+        {
+          "name": "dpp-repository-audience",
+          "protocol": "openid-connect",
+          "protocolMapper": "oidc-audience-mapper",
+          "config": {
+            "included.client.audience": "dpp-repository",
+            "id.token.claim": "false",
+            "access.token.claim": "true"
+          }
+        },
+        {
+          "name": "dpp-organization",
+          "protocol": "openid-connect",
+          "protocolMapper": "oidc-usermodel-attribute-mapper",
+          "config": {
+            "user.attribute": "organization",
+            "claim.name": "organization",
+            "jsonType.label": "String",
+            "multivalued": "true",
+            "aggregate.attrs": "true",
+            "access.token.claim": "true",
+            "id.token.claim": "false",
+            "userinfo.token.claim": "false"
+          }
+        }
+      ]
+    },
+    {
+      "clientId": "dpp-market-surveillance",
+      "enabled": true,
+      "protocol": "openid-connect",
+      "publicClient": false,
+      "secret": "demo-only-market-surveillance-secret",
+      "serviceAccountsEnabled": true,
+      "standardFlowEnabled": false,
+      "directAccessGrantsEnabled": false,
+      "protocolMappers": [
+        {
+          "name": "dpp-repository-audience",
+          "protocol": "openid-connect",
+          "protocolMapper": "oidc-audience-mapper",
+          "config": {
+            "included.client.audience": "dpp-repository",
+            "id.token.claim": "false",
+            "access.token.claim": "true"
+          }
+        },
+        {
+          "name": "dpp-organization",
+          "protocol": "openid-connect",
+          "protocolMapper": "oidc-usermodel-attribute-mapper",
+          "config": {
+            "user.attribute": "organization",
+            "claim.name": "organization",
+            "jsonType.label": "String",
+            "multivalued": "true",
+            "aggregate.attrs": "true",
+            "access.token.claim": "true",
+            "id.token.claim": "false",
+            "userinfo.token.claim": "false"
+          }
+        }
+      ]
+    },
+    {
+      "clientId": "dpp-swagger-demo",
+      "enabled": true,
+      "protocol": "openid-connect",
+      "publicClient": true,
+      "standardFlowEnabled": true,
+      "directAccessGrantsEnabled": false,
+      "implicitFlowEnabled": false,
+      "serviceAccountsEnabled": false,
+      "redirectUris": [
+        "${DPP_SWAGGER_ORIGIN}/swagger-ui/oauth2-redirect.html"
+      ],
+      "webOrigins": [
+        "${DPP_SWAGGER_ORIGIN}"
+      ],
+      "attributes": {
+        "pkce.code.challenge.method": "S256",
+        "use.refresh.tokens": "false",
+        "access.token.lifespan": "300",
+        "post.logout.redirect.uris": "${DPP_SWAGGER_ORIGIN}/swagger-ui/index.html"
+      },
+      "defaultClientScopes": [
+        "basic",
+        "roles"
+      ],
+      "optionalClientScopes": [],
+      "protocolMappers": [
+        {
+          "name": "dpp-repository-audience",
+          "protocol": "openid-connect",
+          "protocolMapper": "oidc-audience-mapper",
+          "config": {
+            "included.client.audience": "dpp-repository",
+            "id.token.claim": "false",
+            "access.token.claim": "true"
+          }
+        },
+        {
+          "name": "dpp-organization",
+          "protocol": "openid-connect",
+          "protocolMapper": "oidc-usermodel-attribute-mapper",
+          "config": {
+            "user.attribute": "organization",
+            "claim.name": "organization",
+            "jsonType.label": "String",
+            "multivalued": "true",
+            "aggregate.attrs": "true",
+            "access.token.claim": "true",
+            "id.token.claim": "false",
+            "userinfo.token.claim": "false"
+          }
+        }
+      ]
+    }
+  ],
+  "users": [
+    {
+      "id": "eeb3e695-c15b-44e0-b8f0-2b237f3bba58",
+      "username": "swagger-reader",
+      "enabled": true,
+      "firstName": "Swagger",
+      "lastName": "Reader",
+      "email": "swagger-reader@example.invalid",
+      "emailVerified": true,
+      "credentials": [
+        {
+          "type": "password",
+          "value": "swagger-reader-demo",
+          "temporary": false
+        }
+      ],
+      "realmRoles": [
+        "DISTRIBUTOR"
+      ],
+      "groups": [
+        "/cir4fun"
+      ]
+    },
+    {
+      "id": "9fc4be60-0456-415f-b3fc-041ed39df91b",
+      "username": "swagger-editor",
+      "enabled": true,
+      "firstName": "Swagger",
+      "lastName": "Editor",
+      "email": "swagger-editor@example.invalid",
+      "emailVerified": true,
+      "credentials": [
+        {
+          "type": "password",
+          "value": "swagger-editor-demo",
+          "temporary": false
+        }
+      ],
+      "realmRoles": [
+        "MANUFACTURER"
+      ],
+      "groups": [
+        "/cir4fun"
+      ]
+    },
+    {
+      "id": "616f2d74-1c1d-4d91-8c85-262f012ed039",
+      "username": "swagger-field-editor",
+      "enabled": true,
+      "firstName": "Swagger",
+      "lastName": "Field Editor",
+      "email": "swagger-field-editor@example.invalid",
+      "emailVerified": true,
+      "credentials": [
+        {
+          "type": "password",
+          "value": "swagger-field-editor-demo",
+          "temporary": false
+        }
+      ],
+      "realmRoles": [
+        "AUTHORIZED_REPRESENTATIVE"
+      ],
+      "groups": [
+        "/cir4fun"
+      ]
+    },
+    {
+      "id": "5726e4f7-5c90-4c4f-aa08-264cb2961c44",
+      "username": "swagger-foreign-reader",
+      "enabled": true,
+      "firstName": "Swagger",
+      "lastName": "Foreign Reader",
+      "email": "swagger-foreign-reader@example.invalid",
+      "emailVerified": true,
+      "credentials": [
+        {
+          "type": "password",
+          "value": "swagger-foreign-reader-demo",
+          "temporary": false
+        }
+      ],
+      "realmRoles": [
+        "DISTRIBUTOR"
+      ],
+      "groups": [
+        "/foreign"
+      ]
+    },
+    {
+      "username": "service-account-dpp-reader",
+      "enabled": true,
+      "serviceAccountClientId": "dpp-reader",
+      "realmRoles": [
+        "DISTRIBUTOR"
+      ],
+      "groups": [
+        "/cir4fun"
+      ]
+    },
+    {
+      "username": "service-account-dpp-field-editor",
+      "enabled": true,
+      "serviceAccountClientId": "dpp-field-editor",
+      "realmRoles": [
+        "AUTHORIZED_REPRESENTATIVE"
+      ],
+      "groups": [
+        "/cir4fun"
+      ]
+    },
+    {
+      "username": "service-account-dpp-editor",
+      "enabled": true,
+      "serviceAccountClientId": "dpp-editor",
+      "realmRoles": [
+        "MANUFACTURER"
+      ],
+      "groups": [
+        "/cir4fun"
+      ]
+    },
+    {
+      "username": "service-account-foreign-reader",
+      "enabled": true,
+      "serviceAccountClientId": "foreign-reader",
+      "realmRoles": [
+        "DISTRIBUTOR"
+      ],
+      "groups": [
+        "/foreign"
+      ]
+    },
+    {
+      "username": "service-account-dpp-recycler",
+      "enabled": true,
+      "serviceAccountClientId": "dpp-recycler",
+      "realmRoles": [
+        "RECYCLER"
+      ],
+      "groups": []
+    },
+    {
+      "username": "service-account-dpp-market-surveillance",
+      "enabled": true,
+      "serviceAccountClientId": "dpp-market-surveillance",
+      "realmRoles": [
+        "MARKET_SURVEILLANCE_AUTHORITY"
+      ],
+      "groups": []
+    }
+  ],
+  "roles": {
+    "realm": [
+      {
+        "name": "MANUFACTURER",
+        "description": "EN 18239 actor"
+      },
+      {
+        "name": "AUTHORIZED_REPRESENTATIVE",
+        "description": "EN 18239 actor"
+      },
+      {
+        "name": "DISTRIBUTOR",
+        "description": "EN 18239 actor"
+      },
+      {
+        "name": "RECYCLER",
+        "description": "EN 18239 actor"
+      },
+      {
+        "name": "MARKET_SURVEILLANCE_AUTHORITY",
+        "description": "EN 18239 actor"
+      }
+    ]
+  },
+  "groups": [
+    {
+      "name": "cir4fun",
+      "attributes": {
+        "organization": [
+          "urn:example:operator:cir4fun"
+        ]
+      }
+    },
+    {
+      "name": "foreign",
+      "attributes": {
+        "organization": [
+          "urn:example:operator:foreign"
+        ]
+      }
+    }
+  ]
+}

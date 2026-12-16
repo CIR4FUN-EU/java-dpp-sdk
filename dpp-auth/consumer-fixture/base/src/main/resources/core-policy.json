@@ -1,0 +1,14 @@
+{
+  "schemaVersion": "1",
+  "policyId": "synthetic-core-consumer",
+  "policyVersion": "1.0.0",
+  "semanticProfileId": "example-core",
+  "semanticProfileVersion": "1.0.0",
+  "public": {
+    "allowedHeaderPaths": [],
+    "allowedSemanticPaths": ["label"]
+  },
+  "roles": {
+    "MANUFACTURER": {"scope": "OWN_ORGANIZATION", "read": ["*"], "write": ["label"]}
+  }
+}

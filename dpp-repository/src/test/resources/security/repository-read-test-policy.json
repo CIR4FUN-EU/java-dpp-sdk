@@ -1,0 +1,16 @@
+{
+  "schemaVersion": "1",
+  "policyId": "repository-read-permission-test",
+  "policyVersion": "1.0.0",
+  "semanticProfileId": "dpp4fun",
+  "semanticProfileVersion": "1.0.0",
+  "public": {
+    "allowedHeaderPaths": [],
+    "allowedSemanticPaths": ["nameplate.brand"]
+  },
+  "roles": {
+    "MANUFACTURER": {"scope": "OWN_ORGANIZATION", "read": ["*"], "write": ["*", "header.dppStatus"]},
+    "AUTHORIZED_REPRESENTATIVE": {"scope": "OWN_ORGANIZATION", "read": ["nameplate"], "write": ["nameplate.brand"]},
+    "RECYCLER": {"scope": "ANY", "read": ["nameplate.brand"]}
+  }
+}

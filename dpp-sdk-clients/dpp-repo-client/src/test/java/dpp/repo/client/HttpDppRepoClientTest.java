@@ -7,11 +7,52 @@ import org.junit.jupiter.api.Test;
 import java.time.Instant;
 import java.util.List;
 import java.util.concurrent.atomic.AtomicInteger;
+import java.util.Optional;
+import java.util.concurrent.atomic.AtomicReference;
 
 import static dpp.repo.client.ClientTestSupport.*;
 import static org.junit.jupiter.api.Assertions.*;
 
 class HttpDppRepoClientTest {
+    @Test
+    void optionalBearerSupplierIsEvaluatedForEachRequestAndCanBeAbsent() throws Exception {
+        try (TestServer server = server()) {
+            AtomicReference<String> latest = new AtomicReference<>("first-token");
+            server.httpServer().createContext("/v1/dpps", exchange -> {
+                assertEquals("Bearer " + latest.get(), exchange.getRequestHeaders().getFirst("Authorization"));
+                respond(exchange, 201, "{\"statusCode\":\"SuccessCreated\",\"payload\":{\"digitalProductPassportId\":\"dpp-1\"},\"message\":[]}");
+            });
+            DppRepoClient client = new HttpDppRepoClient(server.baseUrl(), () -> Optional.of(latest.get()));
+            JsonNode body = objectMapper().readTree("{\"name\":\"demo\"}");
+            client.createDpp(body);
+            latest.set("second-token");
+            client.createDpp(body);
+        }
+    }
+
+    @Test
+    void noTokenSupplierSendsNoAuthorizationHeaderAndRedirectDoesNotForwardToken() throws Exception {
+        try (TestServer server = server(); TestServer other = server()) {
+            AtomicReference<String> forwarded = new AtomicReference<>();
+            other.httpServer().createContext("/capture", exchange -> {
+                forwarded.set(exchange.getRequestHeaders().getFirst("Authorization"));
+                respond(exchange, 200, successDppBody("dpp-1", "ok"));
+            });
+            server.httpServer().createContext("/v1/dpps/dpp-1", exchange -> {
+                if (exchange.getRequestHeaders().getFirst("Authorization") == null) {
+                    respond(exchange, 200, successDppBody("dpp-1", "ok"));
+                } else {
+                    exchange.getResponseHeaders().add("Location", other.baseUrl() + "/capture");
+                    exchange.sendResponseHeaders(302, -1);
+                    exchange.close();
+                }
+            });
+            new HttpDppRepoClient(server.baseUrl(), Optional::<String>empty).readDppById("dpp-1");
+            assertThrows(RuntimeException.class,
+                    () -> new HttpDppRepoClient(server.baseUrl(), () -> Optional.of("local-secret-token")).readDppById("dpp-1"));
+            assertNull(forwarded.get());
+        }
+    }
     @Test
     void repositoryLifecycleUsesJsonPayloadsAndEn18222Paths() throws Exception {
         try (TestServer server = server()) {
@@ -74,6 +115,70 @@ class HttpDppRepoClientTest {
             assertEquals("dpp-1", client.readDppVersionByIdAndDate("dpp/1", Instant.parse("2026-05-11T09:30:15Z"),
                     DppRepresentation.FULL).getPayload().path("id").asText());
             assertNotNull(client.readDppIdsByProductIds(List.of("p-1", "p-2"), 5, "next"));
+        }
+    }
+
+    @Test
+    void publicDisclosureReturnsUnwrappedJsonWithoutConfiguredBearerAuthentication() throws Exception {
+        try (TestServer server = server()) {
+            server.httpServer().createContext("/v1/dpps/", exchange -> {
+                assertEquals("GET", exchange.getRequestMethod());
+                assertEquals("/v1/dpps/id%2Fwith%20space", exchange.getRequestURI().getRawPath());
+                assertNull(exchange.getRequestHeaders().getFirst("Authorization"));
+                respond(exchange, 200,
+                        "{\"statusCode\":\"Success\",\"payload\":{\"name\":\"Chair\"},\"message\":[]}");
+            });
+            DppRepoClient client = new HttpDppRepoClient(server.baseUrl(),
+                    () -> Optional.of("disclosure-token"));
+
+            JsonNode disclosure = client.readPublicDisclosure("id/with space");
+
+            assertEquals("Chair", disclosure.path("name").asText());
+            assertFalse(disclosure.has("statusCode"));
+        }
+    }
+
+    @Test
+    void anonymousCanonicalReadAndInternalRepositoryOperationsUseExistingEnvelopeHandling() throws Exception {
+        try (TestServer server = server()) {
+            server.httpServer().createContext("/v1/dpps/", exchange -> {
+                assertEquals("GET", exchange.getRequestMethod());
+                assertEquals("/v1/dpps/id%2F1", exchange.getRequestURI().getRawPath());
+                assertNull(exchange.getRequestHeaders().getFirst("Authorization"));
+                respond(exchange, 200,
+                        "{\"statusCode\":\"Success\",\"payload\":{\"public\":true},\"message\":[]}");
+            });
+            server.httpServer().createContext("/internal/dpps", exchange -> {
+                assertEquals("GET", exchange.getRequestMethod());
+                respond(exchange, 200, "{\"statusCode\":\"Success\",\"payload\":[\"id-1\"],\"message\":[]}");
+            });
+            server.httpServer().createContext("/internal/dpps/", exchange -> {
+                assertEquals("GET", exchange.getRequestMethod());
+                assertEquals("/internal/dpps/id%2F1/events", exchange.getRequestURI().getRawPath());
+                respond(exchange, 200, "{\"statusCode\":\"Success\",\"payload\":[{\"eventType\":\"DPP_CREATED\"}],\"message\":[]}");
+            });
+            DppRepoClient client = new HttpDppRepoClient(server.baseUrl(), () -> Optional.of("configured-token"));
+
+            assertTrue(client.readDppById("id/1", DppRepresentation.FULL, false)
+                    .getPayload().path("public").asBoolean());
+            assertEquals("id-1", client.readDppList().getPayload().get(0).asText());
+            assertEquals("DPP_CREATED", client.readDppEvents("id/1").getPayload().get(0).path("eventType").asText());
+        }
+    }
+
+    @Test
+    void publicDisclosurePreservesHttpErrorHandlingAndRejectsNonObjectJson() throws Exception {
+        try (TestServer server = server()) {
+            server.httpServer().createContext("/v1/dpps/missing", exchange -> respond(exchange, 404,
+                    "{\"statusCode\":\"ClientErrorResourceNotFound\",\"message\":[{\"messageType\":\"Error\",\"text\":\"not found\"}]}"));
+            server.httpServer().createContext("/v1/dpps/not-an-object", exchange ->
+                    respond(exchange, 200, "{\"statusCode\":\"Success\",\"payload\":[],\"message\":[]}"));
+            DppRepoClient client = new HttpDppRepoClient(server.baseUrl());
+
+            assertThrows(dpp.repo.client.exception.DppApiClientException.class,
+                    () -> client.readPublicDisclosure("missing"));
+            assertThrows(dpp.repo.client.exception.DppMappingClientException.class,
+                    () -> client.readPublicDisclosure("not-an-object"));
         }
     }
 

@@ -19,6 +19,7 @@ import java.util.Optional;
  */
 public class HttpDppRegistryClient implements DppRegistryClient {
     private static final String REGISTER_PATH = "/v1/registerDPP";
+    private static final String INTERNAL_DPPS_PATH = "/internal/dpps";
 
     private final String baseUrl;
     private final HttpClient httpClient;
@@ -62,6 +63,23 @@ public class HttpDppRegistryClient implements DppRegistryClient {
         RegisterDppResponse payloadResult = HttpSupport.deserializeJson(objectMapper, payload, RegisterDppResponse.class);
         result.setRegistrationId(payloadResult.getRegistrationId());
         return result;
+    }
+
+    @Override
+    public DppApiResponse<JsonNode> readDppByRegistryId(String registryId) {
+        return sendForApiResponse("GET", INTERNAL_DPPS_PATH + "/" + HttpSupport.encodePathSegment(registryId),
+                Optional.empty());
+    }
+
+    @Override
+    public DppApiResponse<JsonNode> readDppList() {
+        return sendForApiResponse("GET", INTERNAL_DPPS_PATH, Optional.empty());
+    }
+
+    @Override
+    public DppApiResponse<JsonNode> readDppByDppId(String dppId) {
+        return sendForApiResponse("GET", INTERNAL_DPPS_PATH + "/by-dpp-id/"
+                + HttpSupport.encodePathSegment(dppId), Optional.empty());
     }
 
     private static void validateRegistrationIdIfPresent(JsonNode payload) {

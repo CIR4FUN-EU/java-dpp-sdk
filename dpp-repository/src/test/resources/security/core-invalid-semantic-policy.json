@@ -1,0 +1,14 @@
+{
+  "schemaVersion": "1",
+  "policyId": "synthetic-core-invalid-test",
+  "policyVersion": "1.0.0",
+  "semanticProfileId": "core",
+  "semanticProfileVersion": "1.0.0",
+  "public": {
+    "allowedHeaderPaths": ["digitalProductPassportId"],
+    "allowedSemanticPaths": ["unknown.privateField"]
+  },
+  "roles": {
+    "MANUFACTURER": {"scope": "OWN_ORGANIZATION", "read": ["*"], "write": ["*"]}
+  }
+}

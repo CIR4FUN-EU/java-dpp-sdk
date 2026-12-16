@@ -1,0 +1,104 @@
+{
+  "interactiveLogin": false,
+  "tokenProvider": {
+    "keyProvider": {
+      "algorithm": "ES256"
+    }
+  },
+  "tokenCallbacks": [
+    {
+      "issuerId": "dpp",
+      "tokenExpiry": 300,
+      "requestMappings": [
+        {
+          "requestParam": "client_id",
+          "match": "dpp-editor",
+          "claims": {
+            "sub": "dpp-editor",
+            "azp": "dpp-editor",
+            "aud": [
+              "dpp-repository"
+            ],
+            "https://dpp.example/roles": [
+              "MANUFACTURER"
+            ],
+            "https://dpp.example/organization": "urn:example:operator:cir4fun"
+          }
+        },
+        {
+          "requestParam": "client_id",
+          "match": "dpp-field-editor",
+          "claims": {
+            "sub": "dpp-field-editor",
+            "azp": "dpp-field-editor",
+            "aud": [
+              "dpp-repository"
+            ],
+            "https://dpp.example/roles": [
+              "AUTHORIZED_REPRESENTATIVE"
+            ],
+            "https://dpp.example/organization": "urn:example:operator:cir4fun"
+          }
+        },
+        {
+          "requestParam": "client_id",
+          "match": "dpp-reader",
+          "claims": {
+            "sub": "dpp-reader",
+            "azp": "dpp-reader",
+            "aud": [
+              "dpp-repository"
+            ],
+            "https://dpp.example/roles": [
+              "DISTRIBUTOR"
+            ],
+            "https://dpp.example/organization": "urn:example:operator:cir4fun"
+          }
+        },
+        {
+          "requestParam": "client_id",
+          "match": "foreign-reader",
+          "claims": {
+            "sub": "foreign-reader",
+            "azp": "foreign-reader",
+            "aud": [
+              "dpp-repository"
+            ],
+            "https://dpp.example/roles": [
+              "DISTRIBUTOR"
+            ],
+            "https://dpp.example/organization": "urn:example:operator:foreign"
+          }
+        },
+        {
+          "requestParam": "client_id",
+          "match": "dpp-recycler",
+          "claims": {
+            "sub": "dpp-recycler",
+            "azp": "dpp-recycler",
+            "aud": [
+              "dpp-repository"
+            ],
+            "https://dpp.example/roles": [
+              "RECYCLER"
+            ]
+          }
+        },
+        {
+          "requestParam": "client_id",
+          "match": "dpp-market-surveillance",
+          "claims": {
+            "sub": "dpp-market-surveillance",
+            "azp": "dpp-market-surveillance",
+            "aud": [
+              "dpp-repository"
+            ],
+            "https://dpp.example/roles": [
+              "MARKET_SURVEILLANCE_AUTHORITY"
+            ]
+          }
+        }
+      ]
+    }
+  ]
+}

@@ -5,7 +5,7 @@
 
     <groupId>dpp.postgres</groupId>
     <artifactId>dpp-postgres</artifactId>
-    <version>0.6.0</version>
+    <version>0.7.0</version>
     <packaging>pom</packaging>
 
     <name>DPP PostgreSQL Parent</name>
@@ -27,8 +27,9 @@
     </modules>
 
     <properties>
+        <jackson.version>2.22.4</jackson.version>
         <maven.compiler.release>17</maven.compiler.release>
-        <jackson.version>2.18.11</jackson.version>
+        <maven.compiler.failOnWarning>true</maven.compiler.failOnWarning>
         <project.build.sourceEncoding>UTF-8</project.build.sourceEncoding>
         <project.reporting.outputEncoding>UTF-8</project.reporting.outputEncoding>
         <maven.compiler.plugin.version>3.13.0</maven.compiler.plugin.version>
@@ -37,7 +38,7 @@
         <maven.source.plugin.version>3.3.1</maven.source.plugin.version>
         <junit.version>5.10.2</junit.version>
         <testcontainers.version>1.21.4</testcontainers.version>
-        <postgresql.version>42.7.4</postgresql.version>
+        <postgresql.version>42.7.15</postgresql.version>
     </properties>
 
     <dependencyManagement>
@@ -89,6 +90,10 @@
                     <version>${maven.compiler.plugin.version}</version>
                     <configuration>
                         <release>${maven.compiler.release}</release>
+                        <compilerArgs>
+                            <!-- deprecation and serial are deferred: 31 findings tracked in docs/LINT_BACKLOG.md -->
+                            <arg>-Xlint:all,-deprecation,-serial</arg>
+                        </compilerArgs>
                     </configuration>
                 </plugin>
                 <plugin>
@@ -109,7 +114,40 @@
                     <artifactId>maven-source-plugin</artifactId>
                     <version>${maven.source.plugin.version}</version>
                 </plugin>
+                <plugin>
+                    <groupId>org.apache.maven.plugins</groupId>
+                    <artifactId>maven-enforcer-plugin</artifactId>
+                    <version>3.5.0</version>
+                </plugin>
             </plugins>
         </pluginManagement>
+
+        <plugins>
+            <plugin>
+                <groupId>org.apache.maven.plugins</groupId>
+                <artifactId>maven-enforcer-plugin</artifactId>
+                <executions>
+                    <execution>
+                        <id>enforce-library-rules</id>
+                        <goals>
+                            <goal>enforce</goal>
+                        </goals>
+                        <configuration>
+                            <rules>
+                                <dependencyConvergence/>
+                                <bannedDependencies>
+                                    <excludes>
+                                        <exclude>org.springframework:*</exclude>
+                                        <exclude>org.springframework.boot:*</exclude>
+                                        <exclude>org.springframework.security:*</exclude>
+                                    </excludes>
+                                    <message>SDK libraries stay framework-independent. Put Spring code in dpp-repository or mock-eu-registry and keep this module plain Java (see dpp-auth/README.md).</message>
+                                </bannedDependencies>
+                            </rules>
+                        </configuration>
+                    </execution>
+                </executions>
+            </plugin>
+        </plugins>
     </build>
 </project>

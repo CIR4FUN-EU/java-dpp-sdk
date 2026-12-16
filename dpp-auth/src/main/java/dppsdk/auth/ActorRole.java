@@ -1,0 +1,18 @@
+package dppsdk.auth;
+
+/** Actors along the DPP life cycle as identified by FprEN 18239:2026, 4.2. Consumers use the public disclosure. */
+public enum ActorRole {
+    MANUFACTURER,
+    AUTHORIZED_REPRESENTATIVE,
+    IMPORTER,
+    DISTRIBUTOR,
+    DEALER,
+    FULFILMENT_SERVICE_PROVIDER,
+    PROFESSIONAL_REPAIRER,
+    INDEPENDENT_OPERATOR,
+    RECYCLER,
+    MARKET_SURVEILLANCE_AUTHORITY,
+    CUSTOMS_AUTHORITY,
+    MAIN_DPP_SERVICE_PROVIDER,
+    BACKUP_DPP_SERVICE_PROVIDER
+}

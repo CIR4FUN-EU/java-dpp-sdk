@@ -1,0 +1,110 @@
+# Copy this deploy folder (compose.yaml, configs/, keycloak/, security/) for a standalone local deployment.
+services:
+  dpp-repo-db:
+    image: postgres:16
+    environment:
+      POSTGRES_DB: ${DPP_REPO_POSTGRES_DB:-dpp_repo}
+      POSTGRES_USER: ${DPP_REPO_POSTGRES_USER:-dpp_repo}
+      POSTGRES_PASSWORD: ${DPP_REPO_POSTGRES_PASSWORD:-dpp_repo}
+    ports:
+      - "127.0.0.1:${DPP_REPO_POSTGRES_PORT:-5433}:5432"
+    volumes:
+      - dpp-repo-db-data:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U ${DPP_REPO_POSTGRES_USER:-dpp_repo} -d ${DPP_REPO_POSTGRES_DB:-dpp_repo}"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+
+  dpp-registry-db:
+    image: postgres:16
+    environment:
+      POSTGRES_DB: ${DPP_REGISTRY_POSTGRES_DB:-dpp_registry}
+      POSTGRES_USER: ${DPP_REGISTRY_POSTGRES_USER:-dpp_registry}
+      POSTGRES_PASSWORD: ${DPP_REGISTRY_POSTGRES_PASSWORD:-dpp_registry}
+    ports:
+      - "127.0.0.1:${DPP_REGISTRY_POSTGRES_PORT:-5434}:5432"
+    volumes:
+      - dpp-registry-db-data:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U ${DPP_REGISTRY_POSTGRES_USER:-dpp_registry} -d ${DPP_REGISTRY_POSTGRES_DB:-dpp_registry}"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+
+  keycloak:
+    image: quay.io/keycloak/keycloak:26.3.3
+    profiles: [local-idp]
+    command: ["start-dev", "--import-realm", "--http-port=8080", "--health-enabled=true"]
+    environment:
+      KC_BOOTSTRAP_ADMIN_USERNAME: local-admin
+      KC_BOOTSTRAP_ADMIN_PASSWORD: local-admin-only
+      KC_HOSTNAME: http://localhost:${DPP_IDP_PORT:-8180}
+      DPP_SWAGGER_ORIGIN: http://localhost:${DPP_REPO_PORT:-8080}
+    ports:
+      - "127.0.0.1:${DPP_IDP_PORT:-8180}:8080"
+    volumes:
+      - ./keycloak/realm-export.json:/opt/keycloak/data/import/cir4fun-realm.json:ro
+    healthcheck:
+      test: ["CMD-SHELL", "bash -c 'echo > /dev/tcp/127.0.0.1/9000'"]
+      interval: 5s
+      timeout: 3s
+      retries: 30
+
+  dpp-repo-api:
+    image: ${DPP_IMAGE_REGISTRY:-ghcr.io/cir4fun-eu}/${DPP_REPO_IMAGE_NAME:-dpp-repo-api}:${DPP_IMAGE_TAG:-0.7.0}
+    depends_on:
+      dpp-repo-db:
+        condition: service_healthy
+      keycloak:
+        condition: service_healthy
+        required: false
+    environment:
+      SPRING_PROFILES_ACTIVE: ${SPRING_PROFILES_ACTIVE:-}
+      DPP_REPO_SECURITY_MODE: ${DPP_REPO_SECURITY_MODE:-secured}
+      DPP_REPO_SECURITY_POLICY: ${DPP_REPO_SECURITY_POLICY:-classpath:security/demo-access-policy.json}
+      DPP_REPO_SECURITY_CLAIMS_ROLES: ${DPP_REPO_SECURITY_CLAIMS_ROLES:-realm_access.roles}
+      DPP_REPO_SECURITY_CLAIMS_ORGANIZATION: ${DPP_REPO_SECURITY_CLAIMS_ORGANIZATION:-organization}
+      DPP_REPO_SECURITY_JWS_ALGORITHMS: ${DPP_REPO_SECURITY_JWS_ALGORITHMS:-RS256}
+      DPP_REPO_SECURITY_ISSUER: ${DPP_REPO_SECURITY_ISSUER:-http://localhost:${DPP_IDP_PORT:-8180}/realms/cir4fun}
+      DPP_REPO_SECURITY_JWK_SET_URI: ${DPP_REPO_SECURITY_JWK_SET_URI:-http://keycloak:8080/realms/cir4fun/protocol/openid-connect/certs}
+      DPP_REPO_SECURITY_AUDIENCE: ${DPP_REPO_SECURITY_AUDIENCE:-dpp-repository}
+      DPP_REPO_SECURITY_LOCAL_DEMO: ${DPP_REPO_SECURITY_LOCAL_DEMO:-false}
+      DPP_REPO_SECURITY_SWAGGER_ENABLED: ${DPP_REPO_SECURITY_SWAGGER_ENABLED:-false}
+      DPP_REPO_SECURITY_SWAGGER_OAUTH_ENABLED: ${DPP_REPO_SECURITY_SWAGGER_OAUTH_ENABLED:-false}
+      # Set empty (not unset) to disable the purpose check; hence ${VAR-default}, not ${VAR:-default}.
+      DPP_REPO_SECURITY_TOKEN_PURPOSE_CLAIM: ${DPP_REPO_SECURITY_TOKEN_PURPOSE_CLAIM-typ}
+      DPP_REPO_SECURITY_TOKEN_PURPOSE_VALUE: ${DPP_REPO_SECURITY_TOKEN_PURPOSE_VALUE-Bearer}
+      DPP_REPO_BIND_ADDRESS: 0.0.0.0
+      DPP_REPO_PORT: ${DPP_REPO_PORT:-8080}
+      DPP_REPO_BACKEND: ${DPP_REPO_BACKEND:-postgres}
+      DPP_REPO_PROFILE: ${DPP_REPO_PROFILE:-dpp4fun}
+      DPP_REPO_EVENTS_ENABLED: ${DPP_REPO_EVENTS_ENABLED:-true}
+      SPRING_DATASOURCE_URL: jdbc:postgresql://dpp-repo-db:5432/${DPP_REPO_POSTGRES_DB:-dpp_repo}
+      SPRING_DATASOURCE_USERNAME: ${DPP_REPO_POSTGRES_USER:-dpp_repo}
+      SPRING_DATASOURCE_PASSWORD: ${DPP_REPO_POSTGRES_PASSWORD:-dpp_repo}
+    volumes:
+      - ${DPP_REPO_SECURITY_CONFIG_DIR:-./security}:/app/security-config:ro
+    ports:
+      - "127.0.0.1:${DPP_REPO_PORT:-8080}:${DPP_REPO_PORT:-8080}"
+
+  dpp-registry-api:
+    image: ${DPP_IMAGE_REGISTRY:-ghcr.io/cir4fun-eu}/${DPP_REGISTRY_IMAGE_NAME:-dpp-registry-api}:${DPP_IMAGE_TAG:-0.7.0}
+    depends_on:
+      dpp-registry-db:
+        condition: service_healthy
+    environment:
+      DPP_REPO_PORT: ${DPP_REPO_PORT:-8080}
+      DPP_REGISTRY_PORT: ${DPP_REGISTRY_PORT:-8081}
+      DPP_REGISTRY_BIND_ADDRESS: 0.0.0.0
+      DPP_REGISTRY_BACKEND: ${DPP_REGISTRY_BACKEND:-postgres}
+      SPRING_DATASOURCE_URL: jdbc:postgresql://dpp-registry-db:5432/${DPP_REGISTRY_POSTGRES_DB:-dpp_registry}
+      SPRING_DATASOURCE_USERNAME: ${DPP_REGISTRY_POSTGRES_USER:-dpp_registry}
+      SPRING_DATASOURCE_PASSWORD: ${DPP_REGISTRY_POSTGRES_PASSWORD:-dpp_registry}
+    ports:
+      - "127.0.0.1:${DPP_REGISTRY_PORT:-8081}:${DPP_REGISTRY_PORT:-8081}"
+
+volumes:
+  dpp-repo-db-data:
+  dpp-registry-db-data:
+

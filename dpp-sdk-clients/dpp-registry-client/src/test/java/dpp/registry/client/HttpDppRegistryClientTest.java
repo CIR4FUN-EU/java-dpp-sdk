@@ -26,6 +26,44 @@ import static org.junit.jupiter.api.Assertions.assertTrue;
 
 class HttpDppRegistryClientTest {
     @Test
+    void registryListReadsGenericIdentifierEnvelope() throws IOException {
+        try (TestServer server = TestServer.start()) {
+            server.httpServer().createContext("/internal/dpps", exchange -> {
+                assertEquals("GET", exchange.getRequestMethod());
+                respond(exchange, 200,
+                        "{\"statusCode\":\"Success\",\"payload\":[\"dpp-1\"],\"message\":[]}");
+            });
+            DppRegistryClient client = new HttpDppRegistryClient(server.baseUrl());
+
+            assertEquals("dpp-1", client.readDppList().getPayload().get(0).asText());
+        }
+    }
+
+    @Test
+    void registryLookupsUseEncodedInternalRoutesAndGenericResponses() throws IOException {
+        try (TestServer server = TestServer.start()) {
+            server.httpServer().createContext("/internal/dpps/", exchange -> {
+                assertEquals("GET", exchange.getRequestMethod());
+                String rawPath = exchange.getRequestURI().getRawPath();
+                if (rawPath.equals("/internal/dpps/registry%2F1")) {
+                    respond(exchange, 200,
+                            "{\"statusCode\":\"Success\",\"payload\":{\"registryIdentifier\":\"registry/1\"},\"message\":[]}");
+                } else {
+                    assertEquals("/internal/dpps/by-dpp-id/dpp%2F1", rawPath);
+                    respond(exchange, 200,
+                            "{\"statusCode\":\"Success\",\"payload\":{\"dppIdentifier\":\"dpp/1\"},\"message\":[]}");
+                }
+            });
+            DppRegistryClient client = new HttpDppRegistryClient(server.baseUrl());
+
+            assertEquals("registry/1", client.readDppByRegistryId("registry/1").getPayload()
+                    .path("registryIdentifier").asText());
+            assertEquals("dpp/1", client.readDppByDppId("dpp/1").getPayload()
+                    .path("dppIdentifier").asText());
+        }
+    }
+
+    @Test
     void postNewDppToRegistryRejectsNullBeforeNetworkWithCause() throws IOException {
         try (TestServer server = TestServer.start()) {
             AtomicInteger hits = new AtomicInteger();

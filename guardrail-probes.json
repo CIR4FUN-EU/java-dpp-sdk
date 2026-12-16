@@ -1,0 +1,71 @@
+{
+  "_comment": "Proves the compiler guardrail fires in every POM group. Run: python3 scripts/probe.py guardrail-probes.json",
+  "_file_groups": "Four POMs configure maven-compiler-plugin independently, so each needs its own probe: the root POM (covers dpp-auth, dpp-repository, mock-eu-registry, integration-tests), dpp-datamodel, dpp-postgres and dpp-sdk-clients. A rule added to only one of them would look exactly like a clean codebase.",
+  "limits": [
+    "dpp-auth/consumer-fixture/base and .../dpp4fun have standalone POMs with no parent, so the lint rules do not reach them. Left open on purpose: they are minimal downstream examples and lint config would make them less exemplary.",
+    "bannedDependencies, dependencyConvergence, the invoker fixture contract and the CI docker check all need an existing POM or workflow to be modified, which probe.py deliberately cannot do. They were verified by hand once; see the guardrails report.",
+    "@SuppressWarnings is the intended escape hatch, not a bypass. Widening -Xlint by adding categories back to the POMs is the bypass to watch for, and review is the only check for it."
+  ],
+  "probes": [
+    {
+      "name": "[lint] root-parented module (dpp-auth)",
+      "command": "./mvnw -B -ntp -DskipTests -pl dpp-auth -am compile",
+      "file": "dpp-auth/src/main/java/dppsdk/auth/ZzProbe.java",
+      "content": "package dppsdk.auth;\n\nimport java.util.ArrayList;\nimport java.util.List;\n\npublic final class ZzProbe {\n    private ZzProbe() {}\n\n    public static List raw() {\n        return new ArrayList();\n    }\n\n    public static void use() {\n        List values = raw();\n        values.add(\"probe\");\n    }\n}\n",
+      "expect": "warnings found and -Werror specified"
+    },
+    {
+      "name": "[lint] dpp-datamodel group (dpp-core)",
+      "command": "./mvnw -B -ntp -DskipTests -pl dpp-datamodel/dpp-core -am compile",
+      "file": "dpp-datamodel/dpp-core/src/main/java/dppsdk/core/ZzProbe.java",
+      "content": "package dppsdk.core;\n\nimport java.util.ArrayList;\nimport java.util.List;\n\npublic final class ZzProbe {\n    private ZzProbe() {}\n\n    public static List raw() {\n        return new ArrayList();\n    }\n\n    public static void use() {\n        List values = raw();\n        values.add(\"probe\");\n    }\n}\n",
+      "expect": "warnings found and -Werror specified"
+    },
+    {
+      "name": "[lint] dpp-postgres group (dpp-postgres-core)",
+      "command": "./mvnw -B -ntp -DskipTests -pl dpp-postgres/dpp-postgres-core -am compile",
+      "file": "dpp-postgres/dpp-postgres-core/src/main/java/dppsdk/postgres/core/ZzProbe.java",
+      "content": "package dppsdk.postgres.core;\n\nimport java.util.ArrayList;\nimport java.util.List;\n\npublic final class ZzProbe {\n    private ZzProbe() {}\n\n    public static List raw() {\n        return new ArrayList();\n    }\n\n    public static void use() {\n        List values = raw();\n        values.add(\"probe\");\n    }\n}\n",
+      "expect": "warnings found and -Werror specified"
+    },
+    {
+      "name": "[lint] dpp-sdk-clients group (dpp-repo-client)",
+      "command": "./mvnw -B -ntp -DskipTests -pl dpp-sdk-clients/dpp-repo-client -am compile",
+      "file": "dpp-sdk-clients/dpp-repo-client/src/main/java/dpp/repo/client/ZzProbe.java",
+      "content": "package dpp.repo.client;\n\nimport java.util.ArrayList;\nimport java.util.List;\n\npublic final class ZzProbe {\n    private ZzProbe() {}\n\n    public static List raw() {\n        return new ArrayList();\n    }\n\n    public static void use() {\n        List values = raw();\n        values.add(\"probe\");\n    }\n}\n",
+      "expect": "warnings found and -Werror specified"
+    },
+
+    {
+      "name": "[control] clean code compiles (dpp-auth)",
+      "command": "./mvnw -B -ntp -DskipTests -pl dpp-auth -am compile",
+      "file": "dpp-auth/src/main/java/dppsdk/auth/ZzProbe.java",
+      "content": "package dppsdk.auth;\n\nimport java.util.ArrayList;\nimport java.util.List;\n\npublic final class ZzProbe {\n    private ZzProbe() {}\n\n    public static List<String> typed() {\n        return new ArrayList<>();\n    }\n}\n"
+    },
+    {
+      "name": "[control] clean code compiles (dpp-core)",
+      "command": "./mvnw -B -ntp -DskipTests -pl dpp-datamodel/dpp-core -am compile",
+      "file": "dpp-datamodel/dpp-core/src/main/java/dppsdk/core/ZzProbe.java",
+      "content": "package dppsdk.core;\n\nimport java.util.ArrayList;\nimport java.util.List;\n\npublic final class ZzProbe {\n    private ZzProbe() {}\n\n    public static List<String> typed() {\n        return new ArrayList<>();\n    }\n}\n"
+    },
+    {
+      "name": "[control] clean code compiles (dpp-postgres-core)",
+      "command": "./mvnw -B -ntp -DskipTests -pl dpp-postgres/dpp-postgres-core -am compile",
+      "file": "dpp-postgres/dpp-postgres-core/src/main/java/dppsdk/postgres/core/ZzProbe.java",
+      "content": "package dppsdk.postgres.core;\n\nimport java.util.ArrayList;\nimport java.util.List;\n\npublic final class ZzProbe {\n    private ZzProbe() {}\n\n    public static List<String> typed() {\n        return new ArrayList<>();\n    }\n}\n"
+    },
+    {
+      "name": "[control] clean code compiles (dpp-repo-client)",
+      "command": "./mvnw -B -ntp -DskipTests -pl dpp-sdk-clients/dpp-repo-client -am compile",
+      "file": "dpp-sdk-clients/dpp-repo-client/src/main/java/dpp/repo/client/ZzProbe.java",
+      "content": "package dpp.repo.client;\n\nimport java.util.ArrayList;\nimport java.util.List;\n\npublic final class ZzProbe {\n    private ZzProbe() {}\n\n    public static List<String> typed() {\n        return new ArrayList<>();\n    }\n}\n"
+    },
+
+    {
+      "name": "[control] deprecation stays deferred, see docs/LINT_BACKLOG.md",
+      "command": "./mvnw -B -ntp -DskipTests -pl dpp-datamodel/dpp-core -am compile",
+      "file": "dpp-datamodel/dpp-core/src/main/java/dppsdk/core/ZzProbe.java",
+      "content": "package dppsdk.core;\n\npublic final class ZzProbe {\n    private ZzProbe() {}\n\n    @Deprecated\n    public static void old() {}\n\n    public static void use() {\n        old();\n    }\n}\n"
+    }
+  ]
+}

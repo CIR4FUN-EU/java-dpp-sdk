@@ -5,7 +5,7 @@
 **/*.log
 
 # Local runtime configuration. Copy .env.example to .env; keep credentials local.
-/dpp-sdk-demo/.env
+/deploy/.env
 
 # draw.io autosave and backup scratch files
 docs/.$*
@@ -32,5 +32,7 @@ docs/.$*
 **/.DS_Store
 Thumbs.db
 **/Thumbs.db
-/dpp-sdk-demo/.vscode/
 docs/JAVA_CLIENT_REPOSITORY_REGISTRY_CHANGE_SPEC.md
+
+# Agent worktrees and local agent state
+/.claude/worktrees/

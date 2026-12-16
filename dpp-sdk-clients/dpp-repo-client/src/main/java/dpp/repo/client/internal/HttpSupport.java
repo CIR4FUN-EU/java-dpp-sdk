@@ -58,11 +58,16 @@ public final class HttpSupport {
         while (trimmed.endsWith("/")) {
             trimmed = trimmed.substring(0, trimmed.length() - 1);
         }
-        URI uri = URI.create(trimmed);
+        URI uri;
+        try {
+            uri = URI.create(trimmed);
+        } catch (IllegalArgumentException ignored) {
+            throw new IllegalArgumentException("baseUrl must be a valid HTTP(S) URL");
+        }
         String scheme = uri.getScheme();
-        if (!uri.isAbsolute() || uri.getHost() == null
+        if (!uri.isAbsolute() || uri.getHost() == null || uri.getUserInfo() != null
                 || !("http".equalsIgnoreCase(scheme) || "https".equalsIgnoreCase(scheme))) {
-            throw new IllegalArgumentException("baseUrl must be an absolute HTTP(S) URL with a host");
+            throw new IllegalArgumentException("baseUrl must be an absolute HTTP(S) URL with a host and no user-info");
         }
         return trimmed;
     }
@@ -139,6 +144,10 @@ public final class HttpSupport {
     }
 
     public static HttpRequest jsonRequest(URI uri, String method, Optional<String> body) {
+        return jsonRequest(uri, method, body, Optional.empty());
+    }
+
+    public static HttpRequest jsonRequest(URI uri, String method, Optional<String> body, Optional<String> bearerToken) {
         HttpRequest.BodyPublisher publisher = body
                 .map(HttpRequest.BodyPublishers::ofString)
                 .orElseGet(HttpRequest.BodyPublishers::noBody);
@@ -149,6 +158,7 @@ public final class HttpSupport {
                 .header("Accept", "application/json");
 
         body.ifPresent(ignored -> builder.header("Content-Type", "application/json"));
+        bearerToken.ifPresent(token -> builder.header("Authorization", "Bearer " + token));
         return builder.build();
     }
 
