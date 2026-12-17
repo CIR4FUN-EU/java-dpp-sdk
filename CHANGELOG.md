@@ -10,6 +10,44 @@ All notable changes are documented using [Keep a Changelog](https://keepachangel
   scan over the working tree via Docker, configured in `.gitleaks.toml`. Without Docker it prints
   `skipped: secret scan` and continues; on CI (`CI=true`) a scan that cannot run fails the build.
 
+### Changed
+
+- **Breaking:** `DppLifecycleEventRecord` and `DppLifecycleEventType` moved from
+  `dppsdk.postgres.events` (`dpp-postgres-events`) to `dppsdk.core.lifecycle` (`dpp-core`). They
+  describe a passport's lifecycle and carry nothing PostgreSQL-specific, so they now live with the
+  data model and the PostgreSQL modules depend on them rather than own them. Every module that used
+  them already had `dpp-core` on its classpath, so no dependency changes. **Migration:** replace
+  `import dppsdk.postgres.events.DppLifecycleEventRecord;` and
+  `import dppsdk.postgres.events.DppLifecycleEventType;` with the `dppsdk.core.lifecycle`
+  equivalents. Names, fields and JSON are unchanged. `PostgresDppRepositoryWithEvents` and
+  `PostgresLifecycleEventRepository` stay in `dppsdk.postgres.events`.
+
+- The Repository service's lifecycle events endpoint (`GET /internal/dpps/{dppId}/events`) now
+  returns the SDK's `DppLifecycleEventRecord` instead of a service-local copy of it. The service
+  type `LifecycleEventRecord` and the mappers that converted to it are removed. `eventType` and
+  `data` serialize as before; each event now also carries `versionNo` and `operationId`, which
+  the PostgreSQL backends populate (they were previously dropped) and the in-memory backend
+  leaves `null`. The OpenAPI schema is renamed to `DppLifecycleEventRecord` to match.
+- `InMemoryDppRepoBackend`, `PostgresDppRepoBackend` and `CorePostgresDppRepoBackend` no longer
+  take an `ObjectMapper`; it existed only for that conversion.
+- The mock registry service returns the SDK's `RegistryRecord` from its lookup endpoints instead of
+  its own `RegistryRecordPayload`, which was a field-for-field copy of its internal record; both
+  copies and the mapper between them are removed. The JSON is unchanged. The OpenAPI schemas are
+  renamed to match: `RegistryRecordPayload` → `RegistryRecord` and
+  `DppApiResponseRegistryRecordPayload` → `DppApiResponseRegistryRecord`.
+- `DppRegistryService` now takes the `Clock` bean and calls `Instant.now(clock)`, matching
+  `DppRepoService`, so registry timestamps can be fixed in a test.
+
+### Added
+
+- `dpp.registry.payloads.RegistryRecord` in `dpp-registry-payloads`: one registry entry (registry,
+  DPP, product and operator identifiers, repository URL, timestamps), as returned by the registry
+  lookup endpoints. Integration tests now deserialize lookups into it instead of a test-only copy.
+- Build guardrails: `-Xlint` with `failOnWarning`, enforcer rules for dependency convergence
+  and framework-independent SDK libraries, consumer-fixture contract tests inside `verify`,
+  ArchUnit layering rules for both demo services, a CI build gate for branches and pull
+  requests, and probes that prove each rule still fires (`scripts/probe.py`).
+
 ## [0.7.0] - 2026-12-07
 
 ### Added

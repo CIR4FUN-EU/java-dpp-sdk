@@ -1,4 +1,5 @@
 package demo.repo.service;
+import dppsdk.core.lifecycle.DppLifecycleEventRecord;
 import demo.repo.api.response.*;
 import demo.repo.api.error.*;
 import demo.repo.api.tracing.*;
@@ -123,7 +124,7 @@ public final class DppQueryOperations {
         return backend.findAllActiveDppIds();
     }
 
-    List<LifecycleEventRecord> readEvents(String dppId) {
+    List<DppLifecycleEventRecord> readEvents(String dppId) {
         if (!eventsEnabled) {
             throw new RepoApiException(DppStatusCode.ServerNotImplemented, "EVENTS_DISABLED",
                     "Repository lifecycle events are disabled by configuration");

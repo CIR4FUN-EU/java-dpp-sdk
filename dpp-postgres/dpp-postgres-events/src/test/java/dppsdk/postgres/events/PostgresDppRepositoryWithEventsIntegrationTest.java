@@ -1,4 +1,6 @@
 package dppsdk.postgres.events;
+import dppsdk.core.lifecycle.DppLifecycleEventType;
+import dppsdk.core.lifecycle.DppLifecycleEventRecord;
 
 import dppsdk.core.model.DigitalProductPassport;
 import dppsdk.core.model.DppHeader;

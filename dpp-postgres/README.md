@@ -158,7 +158,7 @@ repository.appendVersion(updatedPassport, created.versionNo(), PostgresDppOperat
 List<DppLifecycleEventRecord> trail = repository.findEventsByDppId(dppId);
 ```
 
-`findEventsByDppId` returns the trail ordered by `occurred_at` then `id`, so events with identical timestamps keep their insertion order. Each record carries `eventId`, `dppId`, `versionNo`, `operationId`, `eventType`, `occurredAt` and the `data` map. Share an `operationId` across writes to group them into one logical operation.
+`findEventsByDppId` returns the trail ordered by `occurred_at` then `id`, so events with identical timestamps keep their insertion order. Each record carries `eventId`, `dppId`, `versionNo`, `operationId`, `eventType`, `occurredAt` and the `data` map. Share an `operationId` across writes to group them into one logical operation. `DppLifecycleEventRecord` and `DppLifecycleEventType` live in `dppsdk.core.lifecycle` (`dpp-core`); this module persists them.
 
 To drive the transaction yourself — for example to include a projection update — use `PostgresLifecycleEventRepository` directly; its methods take the `Connection`:
 

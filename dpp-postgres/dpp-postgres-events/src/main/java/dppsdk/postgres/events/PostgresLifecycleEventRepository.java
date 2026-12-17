@@ -1,4 +1,6 @@
 package dppsdk.postgres.events;
+import dppsdk.core.lifecycle.DppLifecycleEventType;
+import dppsdk.core.lifecycle.DppLifecycleEventRecord;
 
 import com.fasterxml.jackson.core.JsonProcessingException;
 import com.fasterxml.jackson.core.type.TypeReference;

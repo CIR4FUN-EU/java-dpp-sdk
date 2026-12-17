@@ -64,13 +64,12 @@ class RepositoryProfileTest {
         DigitalProductPassport generic = genericPassport("memory-profile-1", "memory-profile-product");
         DppJsonCodec codec = new DppJsonCodec();
         InMemoryDppStore coreStore = new InMemoryDppStore();
-        InMemoryDppRepoBackend coreBackend = new InMemoryDppRepoBackend(coreStore, codec, new ObjectMapper(), true);
+        InMemoryDppRepoBackend coreBackend = new InMemoryDppRepoBackend(coreStore, codec, true);
         DppRepoService coreService = service(coreBackend, codec, profiles("core"));
         coreService.create(codec.toExpandedJson(generic));
         assertEquals(generic, coreBackend.findCurrentByDppId("memory-profile-1").orElseThrow());
 
-        InMemoryDppRepoBackend funBackend = new InMemoryDppRepoBackend(
-                new InMemoryDppStore(), codec, new ObjectMapper(), true);
+        InMemoryDppRepoBackend funBackend = new InMemoryDppRepoBackend(new InMemoryDppStore(), codec, true);
         DppRepoService funService = service(funBackend, codec, profiles("dpp4fun"));
         funService.create(codec.toExpandedJson(generic));
         DigitalProductPassport dpp4fun = new DemoDppFactory().createValidBedDpp().asDigitalProductPassport();
@@ -98,8 +97,7 @@ class RepositoryProfileTest {
                 .chairCharacteristics(ChairCharacteristics.builder().color("blue").build()).build();
         DigitalProductPassport expected = typed.asDigitalProductPassport();
         DppJsonCodec codec = new DppJsonCodec();
-        InMemoryDppRepoBackend backend = new InMemoryDppRepoBackend(
-                new InMemoryDppStore(), codec, new ObjectMapper(), true);
+        InMemoryDppRepoBackend backend = new InMemoryDppRepoBackend(new InMemoryDppStore(), codec, true);
         DppRepoService service = service(backend, codec, profiles("dpp4fun"));
 
         service.create(codec.toCompressedJson(expected), DppRepresentation.COMPRESSED);
@@ -115,8 +113,7 @@ class RepositoryProfileTest {
                 .chairCharacteristics(ChairCharacteristics.builder().color("blue").build()).build();
         DigitalProductPassport expected = typed.asDigitalProductPassport();
         DppJsonCodec codec = new DppJsonCodec();
-        InMemoryDppRepoBackend backend = new InMemoryDppRepoBackend(
-                new InMemoryDppStore(), codec, new ObjectMapper(), true);
+        InMemoryDppRepoBackend backend = new InMemoryDppRepoBackend(new InMemoryDppStore(), codec, true);
         DppRepoService service = service(backend, codec, profiles("dpp4fun"));
         service.create(codec.toExpandedJson(expected), DppRepresentation.FULL);
         String elementPath = "$['elements'][0]['elements'][0]";
@@ -164,7 +161,7 @@ class RepositoryProfileTest {
     void memoryEventsCanBeDisabledWithoutDisablingCanonicalHistory() {
         DppJsonCodec codec = new DppJsonCodec();
         InMemoryDppStore store = new InMemoryDppStore();
-        InMemoryDppRepoBackend backend = new InMemoryDppRepoBackend(store, codec, new ObjectMapper(), false);
+        InMemoryDppRepoBackend backend = new InMemoryDppRepoBackend(store, codec, false);
         DigitalProductPassport first = genericPassport("memory-1", "memory-product");
         backend.create(first, Instant.parse("2026-01-01T00:00:00Z"));
         DigitalProductPassport next = new DigitalProductPassport.Builder().dppHeader(first.getDppHeader())

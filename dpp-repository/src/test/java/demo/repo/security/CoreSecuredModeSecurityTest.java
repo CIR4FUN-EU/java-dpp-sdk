@@ -1,4 +1,5 @@
 package demo.repo.security;
+import dppsdk.core.lifecycle.DppLifecycleEventType;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertThrows;
@@ -337,7 +338,7 @@ class CoreSecuredModeSecurityTest {
         assertTrue(backend.findCurrentSnapshotByDppId("core-required-full-update").isEmpty());
         assertTrue(backend.existsAnyByDppId("core-required-full-update"));
         var events = backend.findEventsByDppId("core-required-full-update");
-        assertEquals("DPP_DELETED", events.get(events.size() - 1).eventType());
+        assertEquals(DppLifecycleEventType.DPP_DELETED, events.get(events.size() - 1).eventType());
     }
 
     @Test

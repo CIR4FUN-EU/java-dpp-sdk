@@ -10,6 +10,10 @@ on:
       - "dpp-datamodel/pom.xml"
       - "dpp-postgres/pom.xml"
       - "dpp-sdk-clients/pom.xml"
+      - "dpp-repository/pom.xml"
+      - "mock-eu-registry/pom.xml"
+      - "**/ArchitectureTest.java"
+      - "**/archunit.properties"
       - ".gitleaks.toml"
       - "guardrail-probes.json"
       - "scripts/probe.py"
@@ -21,6 +25,10 @@ on:
       - "dpp-datamodel/pom.xml"
       - "dpp-postgres/pom.xml"
       - "dpp-sdk-clients/pom.xml"
+      - "dpp-repository/pom.xml"
+      - "mock-eu-registry/pom.xml"
+      - "**/ArchitectureTest.java"
+      - "**/archunit.properties"
       - ".gitleaks.toml"
       - "guardrail-probes.json"
       - "scripts/probe.py"
@@ -41,6 +49,11 @@ jobs:
           distribution: temurin
           java-version: "17"
           cache: maven
+
+      # The ArchUnit probes run `-pl <module> clean test` without `-am`, so the upstream
+      # modules have to be resolvable from the local repository.
+      - name: Install the reactor
+        run: ./mvnw -B -ntp -DskipTests install
 
       - name: Probe the guardrails
         run: python3 scripts/probe.py guardrail-probes.json

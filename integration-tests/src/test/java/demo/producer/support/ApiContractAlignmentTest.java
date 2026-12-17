@@ -1,4 +1,5 @@
 package demo.producer.support;
+import dpp.registry.payloads.RegistryRecord;
 
 import static org.junit.jupiter.api.Assertions.assertArrayEquals;
 import static org.junit.jupiter.api.Assertions.assertEquals;
@@ -33,7 +34,7 @@ class ApiContractAlignmentTest {
         Instant registeredAt = Instant.parse("2026-05-13T10:15:30Z");
         Instant lastUpdatedAt = Instant.parse("2026-05-13T11:15:30Z");
 
-        RegistryRecordPayload payload = new RegistryRecordPayload(
+        RegistryRecord payload = new RegistryRecord(
                 "registry-123",
                 "dpp-123",
                 "product-123",

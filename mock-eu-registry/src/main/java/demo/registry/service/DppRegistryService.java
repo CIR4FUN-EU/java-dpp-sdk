@@ -1,4 +1,5 @@
 package demo.registry.service;
+import dpp.registry.payloads.RegistryRecord;
 import demo.registry.api.response.*;
 import demo.registry.api.error.*;
 import demo.registry.api.tracing.*;
@@ -14,6 +15,7 @@ import demo.registry.error.*;
 import dpp.registry.payloads.DppStatusCode;
 import dpp.registry.payloads.RegisterDppRequest;
 import dpp.registry.payloads.RegisterDppResponse;
+import java.time.Clock;
 import java.time.Instant;
 import java.net.URI;
 import java.util.List;
@@ -29,9 +31,11 @@ import org.springframework.stereotype.Service;
 public class DppRegistryService {
 
     private final RegistryBackend backend;
+    private final Clock clock;
 
-    DppRegistryService(RegistryBackend backend) {
+    DppRegistryService(RegistryBackend backend, Clock clock) {
         this.backend = backend;
+        this.clock = clock;
     }
 
     public RegisterDppResponse register(RegisterDppRequest request) {
@@ -54,7 +58,7 @@ public class DppRegistryService {
                 dppIdentifier,
                 operatorIdentifier,
                 repoUrl,
-                Instant.now()
+                Instant.now(clock)
         );
         RegisterDppResponse response = new RegisterDppResponse();
         response.setRegistrationId(record.registryIdentifier());
@@ -65,18 +69,18 @@ public class DppRegistryService {
         return backend.findAllRegisteredDppIds();
     }
 
-    public RegistryRecordPayload readByRegistryId(String registryId) {
+    public RegistryRecord readByRegistryId(String registryId) {
         RegistryRecord record = backend.findByRegistryId(registryId)
                 .orElseThrow(() -> new RegistryApiException(DppStatusCode.ClientErrorResourceNotFound,
                         "REGISTRY_NOT_FOUND", "No registry record found for id " + registryId));
-        return toPayload(record);
+        return record;
     }
 
-    public RegistryRecordPayload readByDppId(String dppId) {
+    public RegistryRecord readByDppId(String dppId) {
         RegistryRecord record = backend.findByDppId(dppId)
                 .orElseThrow(() -> new RegistryApiException(DppStatusCode.ClientErrorResourceNotFound,
                         "REGISTRY_NOT_FOUND", "No registry record found for dpp id " + dppId));
-        return toPayload(record);
+        return record;
     }
 
     private String requireNonBlank(String value, String fieldName) {
@@ -95,17 +99,5 @@ public class DppRegistryService {
             throw new RegistryApiException(DppStatusCode.ClientErrorBadRequest, "INVALID_DPP_API_ENDPOINT",
                     "dppApiEndpoint must be a syntactically valid URI");
         }
-    }
-
-    private RegistryRecordPayload toPayload(RegistryRecord record) {
-        return new RegistryRecordPayload(
-                record.registryIdentifier(),
-                record.dppIdentifier(),
-                record.productIdentifier(),
-                record.operatorIdentifier(),
-                record.repoUrl(),
-                record.registeredAt(),
-                record.lastUpdatedAt()
-        );
     }
 }

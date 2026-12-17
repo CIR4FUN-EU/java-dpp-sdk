@@ -1,4 +1,5 @@
 package demo.producer;
+import dpp.registry.payloads.RegistryRecord;
 
 import static org.junit.jupiter.api.Assertions.assertDoesNotThrow;
 import static org.junit.jupiter.api.Assertions.assertEquals;
@@ -7,7 +8,6 @@ import static org.junit.jupiter.api.Assertions.assertThrows;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
 import demo.producer.support.DemoDppFactory;
-import demo.producer.support.RegistryRecordPayload;
 import dpp.registry.client.DppRegistryClient;
 import demo.registry.MockEuRegistryApplication;
 import demo.repo.DemoRepoApplication;
@@ -135,7 +135,7 @@ class RealServicesSmokeTest {
         ).getRegistrationId();
         assertFalse(registryIdentifier.isBlank());
 
-        RegistryRecordPayload registryRecord = mockRegistryLookupClient.readByDppId(dppId).orElseThrow();
+        RegistryRecord registryRecord = mockRegistryLookupClient.readByDppId(dppId).orElseThrow();
         assertEquals(registryIdentifier, registryRecord.registryIdentifier());
         assertEquals(dppId, registryRecord.dppIdentifier());
         assertEquals(productId, registryRecord.productIdentifier());
@@ -148,7 +148,7 @@ class RealServicesSmokeTest {
                 new RegisterDppRequest(productId, "missing-dpp-id", "operator-123", unreachableEndpoint)
         ).getRegistrationId();
         assertFalse(registrationForMissingDpp.isBlank());
-        RegistryRecordPayload missingDppMetadata = mockRegistryLookupClient.readByDppId("missing-dpp-id").orElseThrow();
+        RegistryRecord missingDppMetadata = mockRegistryLookupClient.readByDppId("missing-dpp-id").orElseThrow();
         assertEquals(unreachableEndpoint, missingDppMetadata.repoUrl());
     }
 

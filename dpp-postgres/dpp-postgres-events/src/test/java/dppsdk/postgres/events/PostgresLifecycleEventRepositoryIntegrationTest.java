@@ -1,4 +1,5 @@
 package dppsdk.postgres.events;
+import dppsdk.core.lifecycle.DppLifecycleEventType;
 
 import static org.junit.jupiter.api.Assertions.*;
 import dppsdk.postgres.core.PostgresDppRepository;

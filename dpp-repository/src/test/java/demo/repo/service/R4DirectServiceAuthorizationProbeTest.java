@@ -27,7 +27,7 @@ class R4DirectServiceAuthorizationProbeTest {
         var codec = new DppJsonCodec();
         var profiles = new RepositoryProfiles("core", RepositoryProfilesTestFactory.defaultAdapters());
         var objectMapper = new ObjectMapper();
-        var backend = new InMemoryDppRepoBackend(new InMemoryDppStore(), codec, objectMapper, true);
+        var backend = new InMemoryDppRepoBackend(new InMemoryDppStore(), codec, true);
         var service = new DppRepoService(backend, profiles, true,
                 new DppPayloadConverter(codec, profiles, objectMapper),
                 new DppIdentifierExtractor(), new DppMergePatchService(), new DppElementPathService(),
@@ -53,7 +53,7 @@ class R4DirectServiceAuthorizationProbeTest {
         var codec = new DppJsonCodec();
         var profiles = new RepositoryProfiles("core", RepositoryProfilesTestFactory.defaultAdapters());
         var objectMapper = new ObjectMapper();
-        var backend = new InMemoryDppRepoBackend(new InMemoryDppStore(), codec, objectMapper, true);
+        var backend = new InMemoryDppRepoBackend(new InMemoryDppStore(), codec, true);
         var service = new DppRepoService(backend, profiles, true,
                 new DppPayloadConverter(codec, profiles, objectMapper),
                 new DppIdentifierExtractor(), new DppMergePatchService(), new DppElementPathService(),

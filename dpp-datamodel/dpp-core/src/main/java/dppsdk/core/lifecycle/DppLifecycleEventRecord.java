@@ -1,4 +1,4 @@
-package dppsdk.postgres.events;
+package dppsdk.core.lifecycle;
 
 import java.time.Instant;
 import java.util.Map;

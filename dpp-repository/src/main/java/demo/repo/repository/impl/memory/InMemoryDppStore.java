@@ -1,4 +1,7 @@
 package demo.repo.repository.impl.memory;
+import java.util.Map;
+import dppsdk.core.lifecycle.DppLifecycleEventType;
+import dppsdk.core.lifecycle.DppLifecycleEventRecord;
 import demo.repo.api.response.*;
 import demo.repo.api.error.*;
 import demo.repo.api.tracing.*;
@@ -37,7 +40,7 @@ public class InMemoryDppStore {
     private final ConcurrentMap<String, String> activeDppIdByProductId = new ConcurrentHashMap<>();
     private final ConcurrentMap<String, CopyOnWriteArrayList<DppVersionRecord>> versionsByProductId = new ConcurrentHashMap<>();
     private final ConcurrentMap<String, CopyOnWriteArrayList<DppVersionRecord>> versionsByDppId = new ConcurrentHashMap<>();
-    private final ConcurrentMap<String, CopyOnWriteArrayList<LifecycleEventRecord>> eventsByDppId = new ConcurrentHashMap<>();
+    private final ConcurrentMap<String, CopyOnWriteArrayList<DppLifecycleEventRecord>> eventsByDppId = new ConcurrentHashMap<>();
     private final ConcurrentMap<String, CopyOnWriteArrayList<Instant>> deletionsByProductId = new ConcurrentHashMap<>();
     private final ConcurrentMap<String, CopyOnWriteArrayList<Instant>> deletionsByDppId = new ConcurrentHashMap<>();
 
@@ -80,9 +83,9 @@ public class InMemoryDppStore {
         return deleted;
     }
 
-    synchronized void appendEvent(String dppId, String eventType, Instant occurredAt, com.fasterxml.jackson.databind.JsonNode data) {
+    synchronized void appendEvent(String dppId, DppLifecycleEventType eventType, Instant occurredAt, Map<String, String> data) {
         eventsByDppId.computeIfAbsent(dppId, ignored -> new CopyOnWriteArrayList<>())
-                .add(new LifecycleEventRecord(UUID.randomUUID().toString(), dppId, eventType, occurredAt, data));
+                .add(new DppLifecycleEventRecord(UUID.randomUUID().toString(), dppId, eventType, occurredAt, data));
     }
 
     Optional<StoredDppRecord> findActiveByDppId(String dppId) {
@@ -178,8 +181,8 @@ public class InMemoryDppStore {
         return next >= productIds.size() ? null : Integer.toString(next);
     }
 
-    List<LifecycleEventRecord> eventsFor(String dppId) {
-        CopyOnWriteArrayList<LifecycleEventRecord> events = eventsByDppId.get(dppId);
+    List<DppLifecycleEventRecord> eventsFor(String dppId) {
+        CopyOnWriteArrayList<DppLifecycleEventRecord> events = eventsByDppId.get(dppId);
         return events == null ? List.of() : List.copyOf(events);
     }
 

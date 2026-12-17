@@ -1,4 +1,5 @@
 package demo.registry.api.controller;
+import dpp.registry.payloads.RegistryRecord;
 import demo.registry.api.response.*;
 import demo.registry.api.error.*;
 import demo.registry.api.tracing.*;
@@ -60,7 +61,7 @@ class DppRegistryLookupController extends DppRegistryControllerSupport {
                             examples = @ExampleObject(value = INTERNAL_ERROR_EXAMPLE)))
     })
     @GetMapping(INTERNAL_PREFIX + "/dpps/{registryId}")
-    ResponseEntity<DppApiResponse<RegistryRecordPayload>> readByRegistryId(
+    ResponseEntity<DppApiResponse<RegistryRecord>> readByRegistryId(
             @Parameter(description = "Registry record ID. The example is seeded when the mock registry starts.",
                     example = SEEDED_REGISTRY_ID)
             @PathVariable String registryId) {
@@ -101,7 +102,7 @@ class DppRegistryLookupController extends DppRegistryControllerSupport {
                             examples = @ExampleObject(value = INTERNAL_ERROR_EXAMPLE)))
     })
     @GetMapping(INTERNAL_PREFIX + "/dpps/by-dpp-id/{dppId}")
-    ResponseEntity<DppApiResponse<RegistryRecordPayload>> readByDppId(
+    ResponseEntity<DppApiResponse<RegistryRecord>> readByDppId(
             @Parameter(description = "DPP ID registered in the mock registry. The example is seeded when the mock registry starts.",
                     example = SEEDED_REGISTRY_DPP_ID)
             @PathVariable String dppId) {

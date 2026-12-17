@@ -1,4 +1,5 @@
 package demo.repo.service;
+import dppsdk.core.lifecycle.DppLifecycleEventRecord;
 import demo.repo.api.response.*;
 import demo.repo.api.error.*;
 import demo.repo.api.tracing.*;
@@ -158,7 +159,7 @@ class DppRepoServiceClockTest {
         }
 
         @Override
-        public List<LifecycleEventRecord> findEventsByDppId(String dppId) {
+        public List<DppLifecycleEventRecord> findEventsByDppId(String dppId) {
             return List.of();
         }
 

@@ -1,4 +1,5 @@
 package demo.repo.api.controller;
+import dppsdk.core.lifecycle.DppLifecycleEventRecord;
 import demo.repo.api.response.*;
 import demo.repo.api.error.*;
 import demo.repo.api.tracing.*;
@@ -85,7 +86,7 @@ class InternalDppController extends DppRepoControllerSupport {
                             examples = @ExampleObject(value = INTERNAL_ERROR_EXAMPLE)))
     })
     @GetMapping(INTERNAL_PREFIX + "/dpps/{dppId}/events")
-    ResponseEntity<DppApiResponse<List<LifecycleEventRecord>>> readEvents(
+    ResponseEntity<DppApiResponse<List<DppLifecycleEventRecord>>> readEvents(
             @Parameter(description = "DPP ID whose lifecycle events should be returned.",
                     example = SEEDED_DPP_ID)
             @PathVariable String dppId, @AuthenticationPrincipal Jwt jwt) {

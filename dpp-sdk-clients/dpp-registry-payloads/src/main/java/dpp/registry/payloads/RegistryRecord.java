@@ -1,9 +1,12 @@
-package demo.producer.support;
+package dpp.registry.payloads;
 
 import java.time.Instant;
 
-/** Test-only projection of mock registry lookup data. */
-public record RegistryRecordPayload(
+/**
+ * One registry entry: which repository serves a DPP. Returned by the registry lookup endpoints
+ * and stored by the registry backends.
+ */
+public record RegistryRecord(
         String registryIdentifier,
         String dppIdentifier,
         String productIdentifier,

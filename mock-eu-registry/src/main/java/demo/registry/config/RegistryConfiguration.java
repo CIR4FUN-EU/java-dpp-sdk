@@ -11,6 +11,7 @@ import demo.registry.config.*;
 import demo.registry.bootstrap.*;
 import demo.registry.error.*;
 
+import java.time.Clock;
 import javax.sql.DataSource;
 import org.postgresql.ds.PGSimpleDataSource;
 import org.springframework.beans.factory.annotation.Value;
@@ -26,6 +27,11 @@ import org.springframework.context.annotation.Configuration;
  */
 @Configuration
 public class RegistryConfiguration {
+
+    @Bean
+    Clock systemClock() {
+        return Clock.systemUTC();
+    }
 
     @Bean
     @ConditionalOnProperty(name = "dpp.registry.backend", havingValue = "memory", matchIfMissing = true)
