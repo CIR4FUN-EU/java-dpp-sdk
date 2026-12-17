@@ -2,6 +2,14 @@
 
 All notable changes are documented using [Keep a Changelog](https://keepachangelog.com/en/1.1.0/). Version selection follows the project's pre-1.0 [Semantic Versioning](https://semver.org/spec/v2.0.0.html) policy.
 
+## [Unreleased]
+
+### Added
+
+- `./mvnw verify` (and any build reaching `validate` from the root) now runs a gitleaks secret
+  scan over the working tree via Docker, configured in `.gitleaks.toml`. Without Docker it prints
+  `skipped: secret scan` and continues; on CI (`CI=true`) a scan that cannot run fails the build.
+
 ## [0.7.0] - 2026-12-07
 
 ### Added
