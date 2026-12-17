@@ -11,8 +11,8 @@ fuller version and takes precedence where the two overlap.
 
 This is the gate. It compiles with `-Xlint` and `failOnWarning`, runs the enforcer rules,
 runs 592 tests in 128 classes, and builds `dpp-auth/consumer-fixture/*` as standalone projects
-against an isolated repository. CI runs the same command on every branch and pull request
-(`.github/workflows/build.yml`).
+against an isolated repository. CI runs the same command on every pull request
+(`.github/workflows/build.yml`) and on `main` before publishing (`publish-images.yml`).
 
 Add `clean` only when you intend to discard `target/`. For one module,
 `./mvnw -pl <module> -am verify` builds it with its upstream modules.
@@ -78,7 +78,7 @@ backend, events, projection and end-to-end tests.
 
 **Without a Docker daemon all eleven skip and `verify` still reports success.** That is
 accepted: CI always has Docker (`ubuntu-latest` ships it) and runs the full tier on every
-branch and pull request, with `docker info` in front of the build so a runner without Docker
+pull request and on `main`, with `docker info` in front of the build so a runner without Docker
 fails loudly instead of going green with a silent gap.
 
 So a local green without Docker is fine — but it is not the same green as CI's.

@@ -12,6 +12,11 @@ All notable changes are documented using [Keep a Changelog](https://keepachangel
 
 ### Changed
 
+- CI no longer builds plain branch pushes: `build.yml` and `probes.yml` run on pull requests (and
+  by hand via `workflow_dispatch`), so a branch with an open PR is built once instead of twice.
+  `main` is still built by `publish-images.yml` before anything is published, which now also
+  fails without Docker instead of silently skipping the Testcontainers tier.
+
 - **Breaking:** `DppLifecycleEventRecord` and `DppLifecycleEventType` moved from
   `dppsdk.postgres.events` (`dpp-postgres-events`) to `dppsdk.core.lifecycle` (`dpp-core`). They
   describe a passport's lifecycle and carry nothing PostgreSQL-specific, so they now live with the

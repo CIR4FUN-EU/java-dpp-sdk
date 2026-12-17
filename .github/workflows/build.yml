@@ -1,11 +1,11 @@
 name: Build
 
-# The gate for branches and pull requests. main is covered by publish-images.yml,
-# which runs the same reactor build before it publishes anything.
+# The gate for pull requests. Branch pushes are not built separately: the PR run covers
+# the same code merged with main. main is covered by publish-images.yml, which runs the
+# same reactor build before it publishes anything. For a branch without a PR, use a
+# draft PR or run this workflow by hand (workflow_dispatch).
 on:
   pull_request:
-  push:
-    branches-ignore: [main]
   workflow_dispatch:
 
 permissions:
