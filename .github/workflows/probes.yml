@@ -1,23 +1,8 @@
 name: Guardrail probes
 
 # Proves the compiler and secret-scan rules still fire. Each probe is a cold Maven start, so this runs
-# only when a rule, the probes themselves or the runner change.
+# only on pull requests that change a rule, the probes themselves or the runner.
 on:
-  push:
-    paths:
-      - "pom.xml"
-      - "dpp-auth/pom.xml"
-      - "dpp-datamodel/pom.xml"
-      - "dpp-postgres/pom.xml"
-      - "dpp-sdk-clients/pom.xml"
-      - "dpp-repository/pom.xml"
-      - "mock-eu-registry/pom.xml"
-      - "**/ArchitectureTest.java"
-      - "**/archunit.properties"
-      - ".gitleaks.toml"
-      - "guardrail-probes.json"
-      - "scripts/probe.py"
-      - ".github/workflows/probes.yml"
   pull_request:
     paths:
       - "pom.xml"

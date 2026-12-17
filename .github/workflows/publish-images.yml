@@ -1,6 +1,6 @@
 name: Publish demo images to GHCR
 
-# Publishes from main. Branches and pull requests are gated by build.yml.
+# Publishes from main. Pull requests are gated by build.yml.
 on:
   push:
     branches: [main]
@@ -26,6 +26,11 @@ jobs:
           distribution: temurin
           java-version: "17"
           cache: maven
+
+      # The Testcontainers classes skip without a Docker daemon and the build still passes.
+      # Fail here instead, as build.yml does.
+      - name: Require Docker for the Testcontainers tier
+        run: docker info
 
       # Dockerfiles COPY pre-built *-exec.jars, so build the reactor first. This also
       # runs dpp-auth/consumer-fixture/* through maven-invoker-plugin.

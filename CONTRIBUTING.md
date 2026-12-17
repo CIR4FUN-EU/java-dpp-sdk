@@ -28,8 +28,8 @@ assets and `postman/` contains collections. The root POM aggregates the projects
 `dpp-auth`, the root services and integration tests. See each module
 README for module-specific setup.
 
-`./mvnw verify` is the gate, and CI runs it on every branch and pull request
-(`.github/workflows/build.yml`). It also enforces, so you do not have to remember:
+`./mvnw verify` is the gate, and CI runs it on every pull request
+(`.github/workflows/build.yml`) and on `main` before publishing. It also enforces, so you do not have to remember:
 
 - compiler warnings as errors (`-Xlint`, minus the categories tracked in
   [docs/LINT_BACKLOG.md](docs/LINT_BACKLOG.md));
