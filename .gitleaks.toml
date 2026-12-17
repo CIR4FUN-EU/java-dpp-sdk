@@ -1,0 +1,7 @@
+# Secret scan config, run by the root pom.xml in `validate` (see the secret-scan execution).
+[extend]
+useDefault = true
+
+[allowlist]
+description = "Probe fixtures contain fake secrets on purpose"
+paths = ['''guardrail-probes\.json''']

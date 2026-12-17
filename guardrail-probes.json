@@ -4,7 +4,9 @@
   "limits": [
     "dpp-auth/consumer-fixture/base and .../dpp4fun have standalone POMs with no parent, so the lint rules do not reach them. Left open on purpose: they are minimal downstream examples and lint config would make them less exemplary.",
     "bannedDependencies, dependencyConvergence, the invoker fixture contract and the CI docker check all need an existing POM or workflow to be modified, which probe.py deliberately cannot do. They were verified by hand once; see the guardrails report.",
-    "@SuppressWarnings is the intended escape hatch, not a bypass. Widening -Xlint by adding categories back to the POMs is the bypass to watch for, and review is the only check for it."
+    "@SuppressWarnings is the intended escape hatch, not a bypass. Widening -Xlint by adding categories back to the POMs is the bypass to watch for, and review is the only check for it.",
+    "The secret scan runs only when the root POM is in the reactor: `-pl <module>` without `-am`, or a module whose parent is not the root, skips it. The full `verify` and CI always include it. It scans the working tree, not git history; GitHub secret scanning covers history and pushes.",
+    "A line ending in a `gitleaks:allow` comment is the intended escape hatch for a false positive, and `.gitleaks.toml` allowlist paths widen it. Review is the only check for either."
   ],
   "probes": [
     {
@@ -66,6 +68,26 @@
       "command": "./mvnw -B -ntp -DskipTests -pl dpp-datamodel/dpp-core -am compile",
       "file": "dpp-datamodel/dpp-core/src/main/java/dppsdk/core/ZzProbe.java",
       "content": "package dppsdk.core;\n\npublic final class ZzProbe {\n    private ZzProbe() {}\n\n    @Deprecated\n    public static void old() {}\n\n    public static void use() {\n        old();\n    }\n}\n"
+    },
+    {
+      "name": "[secrets] API key in Spring properties",
+      "command": "./mvnw -B -ntp -N validate",
+      "file": "dpp-repository/src/main/resources/zz-probe.properties",
+      "content": "spring.datasource.url=jdbc:postgresql://db:5432/dpp\nregistry.api-key=Zx8Qp2Lm7Rt4Vn9Kw3Hs6Jd1Fy5\n",
+      "expect": "Secret scan found a credential"
+    },
+    {
+      "name": "[secrets] password in a deploy .env",
+      "command": "./mvnw -B -ntp -N validate",
+      "file": "deploy/configs/zz-probe.env",
+      "content": "POSTGRES_PASSWORD=Qm4Tz8Wc2Lp7Xr5Nv9Bk3Hd6\n",
+      "expect": "Secret scan found a credential"
+    },
+    {
+      "name": "[secrets] control: placeholder passes",
+      "command": "./mvnw -B -ntp -N validate",
+      "file": "dpp-repository/src/main/resources/zz-probe.properties",
+      "content": "spring.datasource.password=${DB_PASSWORD}\nregistry.api-key=${REGISTRY_API_KEY}\n"
     }
   ]
 }

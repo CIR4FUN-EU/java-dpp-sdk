@@ -1,6 +1,6 @@
 name: Guardrail probes
 
-# Proves the compiler rules still fire. Each probe is a cold Maven start, so this runs
+# Proves the compiler and secret-scan rules still fire. Each probe is a cold Maven start, so this runs
 # only when a rule, the probes themselves or the runner change.
 on:
   push:
@@ -10,6 +10,7 @@ on:
       - "dpp-datamodel/pom.xml"
       - "dpp-postgres/pom.xml"
       - "dpp-sdk-clients/pom.xml"
+      - ".gitleaks.toml"
       - "guardrail-probes.json"
       - "scripts/probe.py"
       - ".github/workflows/probes.yml"
@@ -20,6 +21,7 @@ on:
       - "dpp-datamodel/pom.xml"
       - "dpp-postgres/pom.xml"
       - "dpp-sdk-clients/pom.xml"
+      - ".gitleaks.toml"
       - "guardrail-probes.json"
       - "scripts/probe.py"
       - ".github/workflows/probes.yml"

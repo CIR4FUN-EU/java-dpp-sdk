@@ -45,6 +45,7 @@ Do not restate these rules in prose — they fail the build on their own.
 | SDK libraries stay framework-independent | `maven-enforcer-plugin` `bannedDependencies` in the same POMs | `dpp-datamodel`, `dpp-postgres`, `dpp-sdk-clients` and `dpp-auth` must not pull in Spring, directly or transitively. Spring belongs in `dpp-repository` and `mock-eu-registry`. |
 | One version per dependency | `maven-enforcer-plugin` `dependencyConvergence` | Pin through `dependencyManagement`, not per module. |
 | Published-artifact contract | `maven-invoker-plugin` in `dpp-auth` | The two consumer fixtures resolve `dpp-auth` from an isolated repository, exactly as a downstream application would. |
+| No secrets in the working tree | `maven-antrun-plugin` `secret-scan` in the root POM, `.gitleaks.toml` | gitleaks (Docker) scans the whole checkout, untracked files included, in `validate`. Read credentials from environment variables or placeholders. Without Docker it prints `skipped: secret scan` and passes; on CI it fails. |
 
 When a mistake recurs, add a rule, a type or a test — not a paragraph here. The levels, best
 first: make it unexpressible (types, visibility, module boundaries), then a static check,
@@ -85,7 +86,6 @@ passing one. The same goes for any step you were unable to run — report it as 
 - When changing models, mappers, codecs or semantic profiles, update the owning
   documentation and the canonical JSON fixtures. Do not infer new semantic rules from
   examples alone.
-- Keep credentials out of examples.
 - Report the exact command you ran and its result.
 
 ## After changing a guardrail
