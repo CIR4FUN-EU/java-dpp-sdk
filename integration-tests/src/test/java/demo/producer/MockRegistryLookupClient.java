@@ -1,8 +1,8 @@
 package demo.producer;
+import dpp.registry.payloads.RegistryRecord;
 
 import com.fasterxml.jackson.databind.JsonNode;
 import com.fasterxml.jackson.databind.ObjectMapper;
-import demo.producer.support.RegistryRecordPayload;
 import java.io.IOException;
 import java.net.URI;
 import java.net.http.HttpClient;
@@ -23,15 +23,15 @@ final class MockRegistryLookupClient {
         this.objectMapper = objectMapper;
     }
 
-    Optional<RegistryRecordPayload> readByRegistryId(String registryId) {
+    Optional<RegistryRecord> readByRegistryId(String registryId) {
         return read("/internal/dpps/" + registryId);
     }
 
-    Optional<RegistryRecordPayload> readByDppId(String dppId) {
+    Optional<RegistryRecord> readByDppId(String dppId) {
         return read("/internal/dpps/by-dpp-id/" + dppId);
     }
 
-    private Optional<RegistryRecordPayload> read(String path) {
+    private Optional<RegistryRecord> read(String path) {
         HttpRequest request = HttpRequest.newBuilder(URI.create(registryUrl + path))
                 .timeout(Duration.ofSeconds(15)).GET().build();
         try {
@@ -41,7 +41,7 @@ final class MockRegistryLookupClient {
                 throw new IllegalStateException("Mock registry lookup failed with HTTP " + response.statusCode());
             }
             JsonNode payload = objectMapper.readTree(response.body()).path("payload");
-            return Optional.of(objectMapper.treeToValue(payload, RegistryRecordPayload.class));
+            return Optional.of(objectMapper.treeToValue(payload, RegistryRecord.class));
         } catch (IOException | InterruptedException exception) {
             if (exception instanceof InterruptedException) Thread.currentThread().interrupt();
             throw new IllegalStateException("Mock registry lookup request failed", exception);

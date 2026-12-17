@@ -1,4 +1,6 @@
 package demo.repo.service;
+import dppsdk.core.lifecycle.DppLifecycleEventRecord;
+import dppsdk.core.lifecycle.DppLifecycleEventType;
 
 import demo.repo.repository.impl.memory.InMemoryDppStoreTestAccess;
 import demo.repo.api.response.*;
@@ -36,7 +38,7 @@ class DppMutationOperationsTest {
     private final ObjectMapper mapper = new ObjectMapper();
     private final DppJsonCodec codec = new DppJsonCodec();
     private final InMemoryDppStore store = new InMemoryDppStore();
-    private final InMemoryDppRepoBackend backend = new InMemoryDppRepoBackend(store, codec, mapper, true);
+    private final InMemoryDppRepoBackend backend = new InMemoryDppRepoBackend(store, codec, true);
     private final RepositoryProfiles profiles = RepositoryProfilesTestFactory.defaults();
     private final DppPayloadConverter converter = new DppPayloadConverter(codec, profiles, mapper);
     private final DppMutationOperations operations = new DppMutationOperations(backend, converter,
@@ -67,8 +69,8 @@ class DppMutationOperationsTest {
         operations.updateById(id, mapper.writeValueAsString(patch), DppRepresentation.FULL, createdAt.plusSeconds(2));
 
         assertEquals(2, InMemoryDppStoreTestAccess.versionsForProduct(store, "04012345678901").size());
-        assertEquals(List.of("DPP_CREATED", "DPP_UPDATED"),
-                InMemoryDppStoreTestAccess.eventsFor(store, id).stream().map(LifecycleEventRecord::eventType).toList());
+        assertEquals(List.of(DppLifecycleEventType.DPP_CREATED, DppLifecycleEventType.DPP_UPDATED),
+                InMemoryDppStoreTestAccess.eventsFor(store, id).stream().map(DppLifecycleEventRecord::eventType).toList());
     }
 
     @Test
@@ -86,7 +88,7 @@ class DppMutationOperationsTest {
         operations.deleteById(id, createdAt.plusSeconds(2));
         assertFalse(backend.findCurrentByDppId(id).isPresent());
         assertTrue(backend.findByDppIdAt(id, createdAt).isPresent());
-        assertEquals(List.of("DPP_CREATED", "DPP_DELETED"),
-                InMemoryDppStoreTestAccess.eventsFor(store, id).stream().map(LifecycleEventRecord::eventType).toList());
+        assertEquals(List.of(DppLifecycleEventType.DPP_CREATED, DppLifecycleEventType.DPP_DELETED),
+                InMemoryDppStoreTestAccess.eventsFor(store, id).stream().map(DppLifecycleEventRecord::eventType).toList());
     }
 }

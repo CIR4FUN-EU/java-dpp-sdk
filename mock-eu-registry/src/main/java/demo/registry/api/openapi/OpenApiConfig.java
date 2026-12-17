@@ -65,12 +65,12 @@ public class OpenApiConfig {
             property(request, "dppApiEndpoint").setPattern(".*\\S.*");
 
             addResponsePayloadSchema(openApi, "RegisterDppResponse", registrationResponseSchema());
-            addResponsePayloadSchema(openApi, "RegistryRecordPayload", registryRecordSchema());
+            addResponsePayloadSchema(openApi, "RegistryRecord", registryRecordSchema());
             var registrationResponse = schemas.get("RegisterDppResponse");
             if (registrationResponse != null) {
                 property(registrationResponse, "registrationId").setDescription("Identifier assigned to the registry metadata record.");
             }
-            var record = schemas.get("RegistryRecordPayload");
+            var record = schemas.get("RegistryRecord");
             if (record != null) {
                 property(record, "registryIdentifier").setDescription("Identifier assigned to this registry metadata record.");
                 property(record, "dppIdentifier").setDescription("DPP ID associated with this registration.");
@@ -96,9 +96,9 @@ public class OpenApiConfig {
             setResponseSchema(openApi, openApi.getPaths().get("/v1/registerDPP").getPost(), "201",
                     "DppApiResponseRegisterDppResponse", "RegisterDppResponse");
             setResponseSchema(openApi, openApi.getPaths().get("/internal/dpps/{registryId}").getGet(), "200",
-                    "DppApiResponseRegistryRecordPayload", "RegistryRecordPayload");
+                    "DppApiResponseRegistryRecord", "RegistryRecord");
             setResponseSchema(openApi, openApi.getPaths().get("/internal/dpps/by-dpp-id/{dppId}").getGet(), "200",
-                    "DppApiResponseRegistryRecordPayload", "RegistryRecordPayload");
+                    "DppApiResponseRegistryRecord", "RegistryRecord");
         };
     }
 

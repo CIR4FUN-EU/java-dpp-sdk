@@ -1,4 +1,5 @@
 package demo.repo.repository.impl.memory;
+import dppsdk.core.lifecycle.DppLifecycleEventType;
 
 import demo.repo.repository.impl.memory.InMemoryDppStoreTestAccess;
 import demo.repo.*;
@@ -137,7 +138,7 @@ class DppRepoControllerTest {
 
         assertEquals(1, InMemoryDppStoreTestAccess.versionsForProduct(store, "04012345678901").size());
         assertEquals(1, InMemoryDppStoreTestAccess.eventsFor(store, DemoDppFactory.BED_DPP_ID).size());
-        assertEquals("DPP_CREATED", InMemoryDppStoreTestAccess.eventsFor(store, DemoDppFactory.BED_DPP_ID).get(0).eventType());
+        assertEquals(DppLifecycleEventType.DPP_CREATED, InMemoryDppStoreTestAccess.eventsFor(store, DemoDppFactory.BED_DPP_ID).get(0).eventType());
     }
 
     @Test
@@ -597,7 +598,7 @@ class DppRepoControllerTest {
                         .value("Cir4Fun Platform Bed - Updated Demo"));
 
         assertEquals(versionsAfterValidUpdate, InMemoryDppStoreTestAccess.versionsForProduct(store, "04012345678901").size());
-        assertTrue(InMemoryDppStoreTestAccess.eventsFor(store, DemoDppFactory.BED_DPP_ID).stream().anyMatch(event -> event.eventType().equals("DPP_UPDATED")));
+        assertTrue(InMemoryDppStoreTestAccess.eventsFor(store, DemoDppFactory.BED_DPP_ID).stream().anyMatch(event -> event.eventType() == DppLifecycleEventType.DPP_UPDATED));
 
         mockMvc.perform(patch("/v1/dpps/" + DemoDppFactory.BED_DPP_ID).param("representation", "full")
                         .contentType(MediaType.APPLICATION_JSON)
@@ -747,7 +748,7 @@ class DppRepoControllerTest {
 
         assertEquals(versionsAfterValidUpdate, InMemoryDppStoreTestAccess.versionsForProduct(store, "04012345678901").size());
         assertTrue(InMemoryDppStoreTestAccess.eventsFor(store, DemoDppFactory.BED_DPP_ID).stream()
-                .anyMatch(event -> event.eventType().equals("DATA_ELEMENT_UPDATED")));
+                .anyMatch(event -> event.eventType() == DppLifecycleEventType.DATA_ELEMENT_UPDATED));
 
         mockMvc.perform(get("/v1/dpps/" + DemoDppFactory.BED_DPP_ID + "/elements/$.unsupported.field")
                         .param("representation", "full"))
@@ -971,7 +972,7 @@ class DppRepoControllerTest {
                 .isTextual());
         assertEquals("string", openApi.at("/components/schemas/CreateDppResponse/properties/digitalProductPassportId/type").asText());
         assertEquals("array", openApi.at("/components/schemas/ReadDppIdsResponse/properties/dppIdentifiers/type").asText());
-        assertEquals("string", openApi.at("/components/schemas/LifecycleEventRecord/properties/eventId/type").asText());
+        assertEquals("string", openApi.at("/components/schemas/DppLifecycleEventRecord/properties/eventId/type").asText());
         assertEquals("DPP Repository - Internal", openApi.at("/paths/~1health/get/tags/0").asText());
         assertTrue(openApi.at("/components/schemas/DppApiResponse/properties/payload/type").isMissingNode());
         assertEquals("array", openApi.at("/components/schemas/DppApiResponse/properties/message/type/0").asText());
@@ -1054,7 +1055,7 @@ class DppRepoControllerTest {
 
             long updatedEventCount = createdIds.stream()
                     .flatMap(dppId -> InMemoryDppStoreTestAccess.eventsFor(store, dppId).stream())
-                    .filter(event -> event.eventType().equals("DPP_UPDATED"))
+                    .filter(event -> event.eventType() == DppLifecycleEventType.DPP_UPDATED)
                     .count();
             int totalVersionCount = IntStream.range(0, 100)
                     .map(index -> InMemoryDppStoreTestAccess.versionsForProduct(store, "0401234567" + String.format("%04d", index)).size())

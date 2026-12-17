@@ -1,4 +1,6 @@
 package demo.repo.repository.impl.memory;
+import dppsdk.core.lifecycle.DppLifecycleEventType;
+import dppsdk.core.lifecycle.DppLifecycleEventRecord;
 import demo.repo.api.response.*;
 import demo.repo.api.error.*;
 import demo.repo.api.tracing.*;
@@ -13,7 +15,6 @@ import demo.repo.config.*;
 import demo.repo.bootstrap.*;
 import demo.repo.error.*;
 
-import com.fasterxml.jackson.databind.ObjectMapper;
 import dppsdk.core.model.DigitalProductPassport;
 import dppsdk.core.transport.json.DppJsonCodec;
 
@@ -29,14 +30,11 @@ public final class InMemoryDppRepoBackend implements DppRepoBackend {
 
     private final InMemoryDppStore store;
     private final DppJsonCodec codec;
-    private final ObjectMapper objectMapper;
     private final boolean eventsEnabled;
 
-    public InMemoryDppRepoBackend(InMemoryDppStore store, DppJsonCodec codec, ObjectMapper objectMapper,
-                           boolean eventsEnabled) {
+    public InMemoryDppRepoBackend(InMemoryDppStore store, DppJsonCodec codec, boolean eventsEnabled) {
         this.store = store;
         this.codec = codec;
-        this.objectMapper = objectMapper;
         this.eventsEnabled = eventsEnabled;
     }
 
@@ -46,7 +44,7 @@ public final class InMemoryDppRepoBackend implements DppRepoBackend {
         String dppId = dpp.getDppHeader().getDigitalProductPassportId();
         String productId = dpp.getDppHeader().getUniqueProductIdentifier();
         store.create(dppId, productId, dpp.getDppHeader().getEconomicOperatorId(), canonicalJson, occurredAt);
-        if (eventsEnabled) store.appendEvent(dppId, "DPP_CREATED", occurredAt, objectMapper.valueToTree(Map.of("productId", productId)));
+        if (eventsEnabled) store.appendEvent(dppId, DppLifecycleEventType.DPP_CREATED, occurredAt, Map.of("productId", productId));
     }
 
     @Override
@@ -115,17 +113,17 @@ public final class InMemoryDppRepoBackend implements DppRepoBackend {
         String canonicalJson = codec.toExpandedJson(dpp);
         String dppId = dpp.getDppHeader().getDigitalProductPassportId();
         store.update(dppId, dpp.getDppHeader().getEconomicOperatorId(), canonicalJson, occurredAt, expectedCurrentVersion);
-        if (eventsEnabled) store.appendEvent(dppId, eventType, occurredAt, objectMapper.valueToTree(eventData));
+        if (eventsEnabled) store.appendEvent(dppId, DppLifecycleEventType.valueOf(eventType), occurredAt, eventData);
     }
 
     @Override
     public void softDelete(String dppId, long expectedCurrentVersion, Instant occurredAt) {
         StoredDppRecord deleted = store.softDelete(dppId, occurredAt, expectedCurrentVersion);
-        if (eventsEnabled) store.appendEvent(dppId, "DPP_DELETED", occurredAt, objectMapper.valueToTree(Map.of("productId", deleted.productId())));
+        if (eventsEnabled) store.appendEvent(dppId, DppLifecycleEventType.DPP_DELETED, occurredAt, Map.of("productId", deleted.productId()));
     }
 
     @Override
-    public List<LifecycleEventRecord> findEventsByDppId(String dppId) {
+    public List<DppLifecycleEventRecord> findEventsByDppId(String dppId) {
         return store.eventsFor(dppId);
     }
 

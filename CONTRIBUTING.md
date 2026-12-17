@@ -17,8 +17,9 @@ On Windows PowerShell, run `.\mvnw.cmd verify` instead. Add `clean` only when yo
 
 The full reactor requires JDK 17. PostgreSQL integration tests use Testcontainers and require a
 working Docker-compatible runtime; Compose-based demos require Docker Compose v2. If Docker is
-unavailable, record affected integration checks as blocked rather than treating skipped tests as
-passed.
+unavailable, the eleven `@Testcontainers(disabledWithoutDocker = true)` classes skip and `verify`
+still reports success; CI always has Docker and runs them. Record the skipped tier explicitly
+rather than treating skipped tests as passed.
 
 The reactor contains the independently parented `dpp-datamodel`, `dpp-postgres`, and
 `dpp-sdk-clients` projects, plus `dpp-auth`, root services (`dpp-repository` and
@@ -34,7 +35,12 @@ README for module-specific setup.
   [docs/LINT_BACKLOG.md](docs/LINT_BACKLOG.md));
 - that `dpp-datamodel`, `dpp-postgres`, `dpp-sdk-clients` and `dpp-auth` pull in no Spring;
 - one version per dependency (`dependencyConvergence`);
-- that `dpp-auth/consumer-fixture/*` still build against the SDK as published artifacts.
+- that `dpp-auth/consumer-fixture/*` still build against the SDK as published artifacts;
+- the layering of both demo services (`ArchitectureTest`): `api -> service -> repository`, the
+  web layer never naming a `repository` type (data both layers return is an SDK type; if none
+  fits, add one to the owning SDK module instead of a service-local copy),
+  a backend implementation wired only in `config`, no package cycles, no field injection, and
+  services taking the `Clock` bean instead of calling `Instant.now()`.
 
 While iterating, `./mvnw -B -ntp -DskipTests test-compile` runs the enforcer rules and
 compiles main and test sources with lint in about a minute, without the test suite. It is an

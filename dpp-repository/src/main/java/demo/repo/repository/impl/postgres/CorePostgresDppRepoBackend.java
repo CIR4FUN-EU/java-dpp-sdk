@@ -1,4 +1,5 @@
 package demo.repo.repository.impl.postgres;
+import dppsdk.core.lifecycle.DppLifecycleEventRecord;
 import demo.repo.api.response.*;
 import demo.repo.api.error.*;
 import demo.repo.api.tracing.*;
@@ -13,14 +14,13 @@ import demo.repo.config.*;
 import demo.repo.bootstrap.*;
 import demo.repo.error.*;
 
-import com.fasterxml.jackson.databind.ObjectMapper;
 import dpp.repo.payloads.DppStatusCode;
 import dppsdk.core.model.DigitalProductPassport;
 import dppsdk.postgres.core.PostgresDppNotFoundException;
 import dppsdk.postgres.core.PostgresDppOperationContext;
 import dppsdk.postgres.core.PostgresDppRepository;
 import dppsdk.postgres.core.PostgresDppVersionConflictException;
-import dppsdk.postgres.events.DppLifecycleEventType;
+import dppsdk.core.lifecycle.DppLifecycleEventType;
 import dppsdk.postgres.events.PostgresDppRepositoryWithEvents;
 import org.postgresql.util.PSQLException;
 
@@ -33,13 +33,11 @@ import java.util.Optional;
 public final class CorePostgresDppRepoBackend implements DppRepoBackend {
     private final PostgresDppRepository repository;
     private final PostgresDppRepositoryWithEvents eventRepository;
-    private final ObjectMapper objectMapper;
 
     public CorePostgresDppRepoBackend(PostgresDppRepository repository,
-                               PostgresDppRepositoryWithEvents eventRepository, ObjectMapper objectMapper) {
+                               PostgresDppRepositoryWithEvents eventRepository) {
         this.repository = repository;
         this.eventRepository = eventRepository;
-        this.objectMapper = objectMapper;
     }
 
     @Override public void create(DigitalProductPassport dpp, Instant at) {
@@ -87,11 +85,8 @@ public final class CorePostgresDppRepoBackend implements DppRepoBackend {
             else eventRepository.softDelete(id, expected, new PostgresDppOperationContext(null, at));
         } catch (RuntimeException exception) { throw mapException(exception, id); }
     }
-    @Override public List<LifecycleEventRecord> findEventsByDppId(String id) {
-        if (eventRepository == null) return List.of();
-        return eventRepository.findEventsByDppId(id).stream().map(event -> new LifecycleEventRecord(
-                event.eventId(), event.dppId(), event.eventType().name(), event.occurredAt(),
-                objectMapper.valueToTree(event.data()))).toList();
+    @Override public List<DppLifecycleEventRecord> findEventsByDppId(String id) {
+        return eventRepository == null ? List.of() : eventRepository.findEventsByDppId(id);
     }
 
     private RuntimeException mapException(RuntimeException exception, String dppId) {

@@ -300,10 +300,10 @@ class DppRegistryControllerTest {
         assertTrue(openApi.at("/paths/~1v1~1registerDPP/post/responses/201/content/application~1json/schema/$ref")
                 .asText().contains("RegisterDppResponse"));
         assertTrue(openApi.at("/paths/~1internal~1dpps~1{registryId}/get/responses/200/content/application~1json/schema/$ref")
-                .asText().contains("RegistryRecordPayload"));
+                .asText().contains("RegistryRecord"));
         assertEquals("string", openApi.at("/components/schemas/RegisterDppResponse/properties/registrationId/type").asText());
-        assertEquals("string", openApi.at("/components/schemas/RegistryRecordPayload/properties/registryIdentifier/type").asText());
-        assertEquals("date-time", openApi.at("/components/schemas/RegistryRecordPayload/properties/registeredAt/format").asText());
+        assertEquals("string", openApi.at("/components/schemas/RegistryRecord/properties/registryIdentifier/type").asText());
+        assertEquals("date-time", openApi.at("/components/schemas/RegistryRecord/properties/registeredAt/format").asText());
         assertEquals("DPP Registry - Internal", openApi.at("/paths/~1health/get/tags/0").asText());
         assertTrue(openApi.at("/components/schemas/RegisterDppRequest/properties/uniqueProductIdentifier/description")
                 .asText().contains("product ID"));

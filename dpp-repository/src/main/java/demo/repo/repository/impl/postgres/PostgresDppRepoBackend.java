@@ -13,10 +13,9 @@ import demo.repo.config.*;
 import demo.repo.bootstrap.*;
 import demo.repo.error.*;
 
-import com.fasterxml.jackson.databind.ObjectMapper;
 import dpp.repo.payloads.DppStatusCode;
-import dppsdk.postgres.events.DppLifecycleEventRecord;
-import dppsdk.postgres.events.DppLifecycleEventType;
+import dppsdk.core.lifecycle.DppLifecycleEventRecord;
+import dppsdk.core.lifecycle.DppLifecycleEventType;
 import dppsdk.postgres.core.DppPageRequest;
 import dppsdk.postgres.core.PostgresDppNotFoundException;
 import dppsdk.postgres.core.PostgresDppOperationContext;
@@ -40,11 +39,9 @@ import java.util.Optional;
 public final class PostgresDppRepoBackend implements DppRepoBackend {
 
     private final Dpp4FunPostgresRepository repository;
-    private final ObjectMapper objectMapper;
 
-    public PostgresDppRepoBackend(Dpp4FunPostgresRepository repository, ObjectMapper objectMapper) {
+    public PostgresDppRepoBackend(Dpp4FunPostgresRepository repository) {
         this.repository = repository;
-        this.objectMapper = objectMapper;
     }
 
     @Override
@@ -142,20 +139,8 @@ public final class PostgresDppRepoBackend implements DppRepoBackend {
     }
 
     @Override
-    public List<LifecycleEventRecord> findEventsByDppId(String dppId) {
-        return repository.findEventsByDppId(dppId).stream()
-                .map(this::toLifecycleEventRecord)
-                .toList();
-    }
-
-    private LifecycleEventRecord toLifecycleEventRecord(DppLifecycleEventRecord eventRecord) {
-        return new LifecycleEventRecord(
-                eventRecord.eventId(),
-                eventRecord.dppId(),
-                eventRecord.eventType().name(),
-                eventRecord.occurredAt(),
-                objectMapper.valueToTree(eventRecord.data())
-        );
+    public List<DppLifecycleEventRecord> findEventsByDppId(String dppId) {
+        return repository.findEventsByDppId(dppId);
     }
 
     private RuntimeException mapException(RuntimeException exception, String dppId) {

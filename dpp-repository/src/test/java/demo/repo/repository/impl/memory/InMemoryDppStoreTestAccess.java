@@ -1,6 +1,6 @@
 package demo.repo.repository.impl.memory;
+import dppsdk.core.lifecycle.DppLifecycleEventRecord;
 
-import demo.repo.repository.LifecycleEventRecord;
 import java.time.Instant;
 import java.util.List;
 import java.util.Optional;
@@ -12,7 +12,7 @@ public final class InMemoryDppStoreTestAccess {
     public static List<DppVersionRecord> versionsForProduct(InMemoryDppStore store, String productId) {
         return store.versionsForProduct(productId);
     }
-    public static List<LifecycleEventRecord> eventsFor(InMemoryDppStore store, String dppId) {
+    public static List<DppLifecycleEventRecord> eventsFor(InMemoryDppStore store, String dppId) {
         return store.eventsFor(dppId);
     }
     public static void create(InMemoryDppStore store, String dppId, String productId, String json, Instant now) {

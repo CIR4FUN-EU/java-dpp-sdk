@@ -1,4 +1,5 @@
 package demo.repo.api.openapi;
+import io.swagger.v3.oas.models.media.IntegerSchema;
 import demo.repo.api.response.*;
 import demo.repo.api.error.*;
 import demo.repo.api.tracing.*;
@@ -126,9 +127,9 @@ public class OpenApiConfig {
             setResponseSchema(openApi, operation(openApi, "/v1/dppsByProductIds", "post"), "200",
                     "DppApiResponseReadDppIdsResponse", "ReadDppIdsResponse");
 
-            addResponsePayloadSchema(openApi, "LifecycleEventRecord", lifecycleEventSchema());
+            addResponsePayloadSchema(openApi, "DppLifecycleEventRecord", lifecycleEventSchema());
             ArraySchema events = new ArraySchema();
-            events.setItems(reference("LifecycleEventRecord"));
+            events.setItems(reference("DppLifecycleEventRecord"));
             addResponsePayloadSchema(openApi, "LifecycleEventList", events);
             var eventsOperation = operation(openApi, "/internal/dpps/{dppId}/events", "get");
             setResponseSchema(openApi, eventsOperation, "200", "DppApiResponseLifecycleEventList", "LifecycleEventList");
@@ -392,7 +393,16 @@ public class OpenApiConfig {
         ObjectSchema schema = new ObjectSchema();
         schema.addProperty("eventId", new StringSchema());
         schema.addProperty("dppId", new StringSchema());
-        schema.addProperty("eventType", new StringSchema());
+        IntegerSchema versionNo = new IntegerSchema();
+        versionNo.setFormat("int64");
+        versionNo.setNullable(true);
+        schema.addProperty("versionNo", versionNo);
+        StringSchema operationId = new StringSchema();
+        operationId.setNullable(true);
+        schema.addProperty("operationId", operationId);
+        StringSchema eventType = new StringSchema();
+        eventType.setEnum(List.of("DPP_CREATED", "DPP_UPDATED", "DATA_ELEMENT_UPDATED", "DPP_DELETED"));
+        schema.addProperty("eventType", eventType);
         StringSchema occurredAt = new StringSchema();
         occurredAt.setFormat("date-time");
         schema.addProperty("occurredAt", occurredAt);

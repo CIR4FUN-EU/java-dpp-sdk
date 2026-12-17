@@ -57,9 +57,8 @@ public class RepoConfiguration {
     @Bean
     @ConditionalOnProperty(name = "dpp.repo.backend", havingValue = "memory", matchIfMissing = true)
     DppRepoBackend inMemoryRepoBackend(InMemoryDppStore store, DppJsonCodec dppJsonCodec,
-                                       com.fasterxml.jackson.databind.ObjectMapper objectMapper,
                                        @Value("${dpp.repo.events.enabled:true}") boolean eventsEnabled) {
-        return new InMemoryDppRepoBackend(store, dppJsonCodec, objectMapper, eventsEnabled);
+        return new InMemoryDppRepoBackend(store, dppJsonCodec, eventsEnabled);
     }
 
     @Bean
@@ -87,21 +86,21 @@ public class RepoConfiguration {
     @Bean
     @ConditionalOnProperty(name = "dpp.repo.backend", havingValue = "postgres")
     DppRepoBackend postgresRepoBackend(DataSource dataSource, PostgresDppRepository repository,
-            RepositoryProfiles profiles, com.fasterxml.jackson.databind.ObjectMapper objectMapper,
+            RepositoryProfiles profiles,
             @Value("${dpp.repo.events.enabled:true}") boolean eventsEnabled) {
         RepositoryProfile profile = profiles.selected();
         if (profile.id().equals("dpp4fun")) {
             Dpp4FunPostgresRepository dpp4FunRepository = new Dpp4FunPostgresRepository(dataSource, eventsEnabled);
             // This opt-in demo backend explicitly bootstraps its required schemas before seed operations.
             dpp4FunRepository.initializeSchema();
-            return new PostgresDppRepoBackend(dpp4FunRepository, objectMapper);
+            return new PostgresDppRepoBackend(dpp4FunRepository);
         }
         PostgresDppRepositoryWithEvents events = null;
         if (eventsEnabled) {
             events = new PostgresDppRepositoryWithEvents(dataSource);
             events.initializeSchema();
         }
-        return new CorePostgresDppRepoBackend(repository, events, objectMapper);
+        return new CorePostgresDppRepoBackend(repository, events);
     }
 
     @Bean

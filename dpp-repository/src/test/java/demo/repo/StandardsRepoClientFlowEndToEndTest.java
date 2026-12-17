@@ -81,7 +81,7 @@ import org.testcontainers.junit.jupiter.Testcontainers;
         "logging.level.root=WARN",
         "logging.level.org.springframework=WARN"
 }, webEnvironment = SpringBootTest.WebEnvironment.RANDOM_PORT)
-@Testcontainers
+@Testcontainers(disabledWithoutDocker = true)
 class StandardsRepoClientFlowEndToEndTest {
 
     private static final AtomicInteger PRODUCT_SEQUENCE = new AtomicInteger(1);

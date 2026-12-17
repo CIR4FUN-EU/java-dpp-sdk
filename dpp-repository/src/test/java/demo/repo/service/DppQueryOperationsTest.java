@@ -1,4 +1,5 @@
 package demo.repo.service;
+import dppsdk.core.lifecycle.DppLifecycleEventType;
 
 import demo.repo.repository.impl.memory.InMemoryDppStoreTestAccess;
 import demo.repo.api.response.*;
@@ -37,8 +38,7 @@ import static org.junit.jupiter.api.Assertions.assertThrows;
 class DppQueryOperationsTest {
     private final DppJsonCodec codec = new DppJsonCodec();
     private final InMemoryDppStore store = new InMemoryDppStore();
-    private final InMemoryDppRepoBackend backend = new InMemoryDppRepoBackend(store, codec,
-            new ObjectMapper(), true);
+    private final InMemoryDppRepoBackend backend = new InMemoryDppRepoBackend(store, codec, true);
     private final RepositoryProfiles profiles = RepositoryProfilesTestFactory.defaults();
     private final DppPayloadConverter converter = new DppPayloadConverter(codec, profiles, new ObjectMapper());
     private final DppQueryOperations operations = new DppQueryOperations(backend, converter,
@@ -90,7 +90,7 @@ class DppQueryOperationsTest {
         assertEquals(converter.represent(passport, DppRepresentation.FULL),
                 operations.readVersionByDppIdAndDate(passport.getDppHeader().getDigitalProductPassportId(),
                         createdAt.toString(), DppRepresentation.FULL));
-        assertEquals("DPP_CREATED", operations.readEvents(
+        assertEquals(DppLifecycleEventType.DPP_CREATED, operations.readEvents(
                 passport.getDppHeader().getDigitalProductPassportId()).get(0).eventType());
     }
 

@@ -1,4 +1,5 @@
 package demo.repo.repository;
+import dppsdk.core.lifecycle.DppLifecycleEventRecord;
 import demo.repo.api.response.*;
 import demo.repo.api.error.*;
 import demo.repo.api.tracing.*;
@@ -56,6 +57,6 @@ public interface DppRepoBackend {
 
     void softDelete(String dppId, long expectedCurrentVersion, Instant occurredAt);
 
-    List<LifecycleEventRecord> findEventsByDppId(String dppId);
+    List<DppLifecycleEventRecord> findEventsByDppId(String dppId);
 
 }

@@ -1,4 +1,5 @@
 package demo.registry.repository.impl.postgres;
+import dpp.registry.payloads.RegistryRecord;
 import demo.registry.api.response.*;
 import demo.registry.api.error.*;
 import demo.registry.api.tracing.*;

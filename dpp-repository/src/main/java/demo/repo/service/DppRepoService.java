@@ -1,4 +1,5 @@
 package demo.repo.service;
+import dppsdk.core.lifecycle.DppLifecycleEventRecord;
 import demo.repo.api.response.*;
 import demo.repo.api.error.*;
 import demo.repo.api.tracing.*;
@@ -355,12 +356,12 @@ public class DppRepoService {
         }
     }
 
-    public List<LifecycleEventRecord> readEvents(String dppId) {
+    public List<DppLifecycleEventRecord> readEvents(String dppId) {
         requireDemoOpen();
         return queryOperations.readEvents(dppId);
     }
 
-    public List<LifecycleEventRecord> readEventsRequest(String dppId, Jwt jwt) {
+    public List<DppLifecycleEventRecord> readEventsRequest(String dppId, Jwt jwt) {
         if (!requiredSecurity()) return readEvents(dppId);
         Access access = readable(jwt, dppId);
         if (!access.grant().canReadEvents()) throw forbidden("Reading lifecycle events of this DPP is not permitted");

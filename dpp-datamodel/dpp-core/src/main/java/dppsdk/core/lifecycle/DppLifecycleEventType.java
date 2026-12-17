@@ -1,4 +1,4 @@
-package dppsdk.postgres.events;
+package dppsdk.core.lifecycle;
 
 /** SDK-defined event types available for recording DPP change and lifecycle audit metadata. */
 public enum DppLifecycleEventType {
