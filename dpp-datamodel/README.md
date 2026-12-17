@@ -113,7 +113,7 @@ Where the source materials disagree — multivalue cardinality, expanded-array n
 - **[Model and Validation Guide](MODEL_GUIDE.md):** core class graph, the five DataElement variants, every D4.1 aspect and Characteristics variant, immutable editing, source and cardinality decisions, validation and identifier boundaries.
 - **[Generic HTTP clients](../dpp-sdk-clients/README.md):** passing FULL or COMPRESSED JSON to a repository, response envelopes, updates, fine-granular operations.
 - **[PostgreSQL persistence](../dpp-postgres/README.md):** versioned snapshots, projections, audit events.
-- **[Runnable demo](../dpp-sdk-demo/README.md):** working service examples.
+- **[Runnable service examples](../deploy/README.md):** local repository and Registry stacks.
 
 ## Build and tests
 

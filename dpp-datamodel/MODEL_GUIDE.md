@@ -181,7 +181,7 @@ A batch-level Identification Link without a product-code category is rejected as
 
 DPP4Fun's `Nameplate.batchNumber` is profile **content**, not identity. `Dpp4Fun.builder()` never derives header identity from it, so setting it does not make a passport batch-level.
 
-**No inheritance between levels.** Each passport stands alone. The SDK does not link an `ITEM` passport to its `BATCH` or `MODEL` parent, propagate shared values downward, or manage that hierarchy; model→batch→item inheritance is deferred beyond this release. Repeating shared content across levels, or referencing a parent passport, is the application's choice.
+**No inheritance between levels.** Each passport stands alone. The SDK does not link an `ITEM` passport to its `BATCH` or `MODEL` parent, propagate shared values downward, or manage that hierarchy; model→batch→item inheritance is not implemented in the SDK. Repeating shared content across levels, or referencing a parent passport, is the application's choice.
 
 Serialization uses lowercase `model`, `batch`, and `item`. Reads are case-insensitive, and an unrecognized value raises `DppJsonException` naming `$.granularity`.
 

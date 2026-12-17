@@ -51,8 +51,30 @@ import dpp.repo.client.HttpDppRepoClient;
 var repoClient = new HttpDppRepoClient("http://localhost:8080");
 ```
 
-The base URL must be an absolute HTTP or HTTPS URL with a host and is
-normalized by removing trailing slashes.
+The base URL must be an absolute HTTP or HTTPS URL with a host, must not embed credentials, and is normalized by removing trailing slashes. For a [secured-mode repository](../dpp-repository/README.md#security-modes), use `new HttpDppRepoClient(baseUrl, tokenSupplier)` with a `Supplier<Optional<String>>` that supplies the current unprefixed bearer token. The client calls it for each request and adds the `Authorization` header when a token is present. Your application obtains and refreshes tokens.
+
+This program reads one passport from a secured-mode repository with a token taken from the environment, as the [deployment guide](../deploy/README.md#obtain-a-local-token) supplies it. Save it as `src/main/java/SecureRead.java` in a Maven project with the client dependencies above.
+
+```java
+import dpp.repo.client.HttpDppRepoClient;
+import dpp.repo.payloads.DppRepresentation;
+import java.util.Optional;
+
+public class SecureRead {
+    public static void main(String[] args) {
+        var repo = new HttpDppRepoClient("http://localhost:8080",
+                () -> Optional.ofNullable(System.getenv("DPP_ACCESS_TOKEN")));
+        var passport = repo.readDppById(args[0], DppRepresentation.FULL);
+        System.out.println(passport.getStatusCode());
+    }
+}
+```
+
+Run it from the SDK root with the passport ID as the argument.
+
+```bash
+./mvnw -f ../dpp-quick-example/pom.xml compile org.codehaus.mojo:exec-maven-plugin:3.5.0:java '-Dexec.mainClass=SecureRead' '-Dexec.args=49192c87-20c8-4b6f-88de-48b56ca4c211'
+```
 ## Registry client setup
 
 ```java
@@ -63,7 +85,7 @@ import dpp.registry.client.HttpDppRegistryClient;
 DppRegistryClient registryClient = new HttpDppRegistryClient("http://localhost:8081");
 ```
 
-`HttpDppRegistryClient` also has a public `HttpDppRegistryClient(String, ObjectMapper)` constructor.
+`HttpDppRegistryClient` uses the same base URL rules and also offers `HttpDppRegistryClient(String, ObjectMapper)`. Neither Registry constructor takes a bearer-token supplier.
 ## Repository client API
 
 `DppRepoClient` has the following public methods:
@@ -73,8 +95,12 @@ CreateDppResponse createDpp(JsonNode dpp);
 CreateDppResponse createDpp(JsonNode dpp, DppRepresentation representation);
 DppApiResponse<JsonNode> readDppById(String dppId);
 DppApiResponse<JsonNode> readDppById(String dppId, DppRepresentation representation);
+DppApiResponse<JsonNode> readDppById(String dppId, DppRepresentation representation, boolean includeAuthorization);
+DppApiResponse<JsonNode> readDppList();
+DppApiResponse<JsonNode> readDppEvents(String dppId);
 DppApiResponse<JsonNode> readDppByProductId(String productId);
 DppApiResponse<JsonNode> readDppByProductId(String productId, DppRepresentation representation);
+JsonNode readPublicDisclosure(String dppId);
 DppApiResponse<JsonNode> readDppVersionByIdAndDate(String dppId, Instant date);
 DppApiResponse<JsonNode> readDppVersionByIdAndDate(String dppId, Instant date, DppRepresentation representation);
 ReadDppIdsResponse readDppIdsByProductIds(List<String> productIds, Integer limit, String cursor);
@@ -194,7 +220,9 @@ RFC 9535 JSONPath:
 It does not implement wildcards, descendants, unions, slices, filters, functions, or negative indexes. The endpoint returns HTTP 400 for malformed paths, HTTP 404 when a supported path selects no node, and HTTP 501 for a valid JSONPath feature outside that subset. Replacing the root is also a 400. The client parses structured API errors and otherwise preserves non-2xx responses as `DppHttpClientException`; it does not pre-evaluate paths.
 ## Registry registration
 
-The only public registry-client method is `RegisterDppResponse postNewDppToRegistry(RegisterDppRequest request)`. It calls `POST /v1/registerDPP`.
+`DppRegistryClient` also provides `readDppList()`, `readDppByRegistryId(String)`, and `readDppByDppId(String)` for the metadata-only mock-registry routes `GET /internal/dpps`, `GET /internal/dpps/{registryId}`, and `GET /internal/dpps/by-dpp-id/{dppId}`. Each returns `DppApiResponse<JsonNode>`.
+
+`postNewDppToRegistry(RegisterDppRequest)` calls `POST /v1/registerDPP` and returns `RegisterDppResponse`.
 `RegisterDppResponse` exposes the returned status code, optional `registrationId`,
 and optional diagnostic `message` list.
 
@@ -238,19 +266,40 @@ try {
 ```
 ## Endpoint coverage
 
-| Public client method family | Route |
-| --- | --- |
-| Create, full/compressed read, update, delete | `/v1/dpps` and `/v1/dpps/{dppId}` |
-| Full read by product ID | `/v1/dppsByProductId/{productId}` |
-| Full historical read | `/v1/dppsByIdAndDate/{dppId}?date={instant}` |
-| Batch ID lookup | `POST /v1/dppsByProductIds` |
-| Fine-granular read/update | `/v1/dpps/{dppId}/elements/{elementIdPath}` |
-| Registry registration | `POST /v1/registerDPP` |
+The `/v1` methods expose the Repository and Registry API operations represented by these clients.
+Public disclosure, Repository list/events, and mock-registry list/lookups are implementation-specific
+usability extensions. Repository calls use the configured optional bearer-token supplier by default.
+`readDppById(String, DppRepresentation, boolean)` can omit it for an anonymous canonical GET;
+`readPublicDisclosure(String)` always omits it and returns the unwrapped allowlisted compatibility view.
+Registry endpoints currently have no bearer-authentication contract.
 
-The demo repository and registry expose internal/demo endpoints for health checks, events, and registry lookup. They are not public `dpp-sdk-clients` methods and are intentionally not documented as client operations here.
+| Public Java method | HTTP operation and options | Result |
+| --- | --- | --- |
+| `createDpp(JsonNode)`; `createDpp(JsonNode, DppRepresentation)` | `POST /v1/dpps`; JSON body; COMPRESSED by default, FULL via `representation=full` | `CreateDppResponse` |
+| `readDppById(String)`; `readDppById(String, DppRepresentation)`; `readDppById(String, DppRepresentation, boolean)` | `GET /v1/dpps/{dppId}`; COMPRESSED by default; final flag controls bearer authorization | `DppApiResponse<JsonNode>` |
+| `readPublicDisclosure(String)` | `GET /v1/dpps/{dppId}`; always anonymous | Unwrapped `payload` as `JsonNode` object |
+| `readDppByProductId(String)`; `readDppByProductId(String, DppRepresentation)` | `GET /v1/dppsByProductId/{productId}`; COMPRESSED by default | `DppApiResponse<JsonNode>` |
+| `readDppVersionByIdAndDate(String, Instant)`; `readDppVersionByIdAndDate(String, Instant, DppRepresentation)` | `GET /v1/dppsByIdAndDate/{dppId}?date={instant}`; date required; COMPRESSED by default | `DppApiResponse<JsonNode>` |
+| `readDppIdsByProductIds(List<String>, Integer, String)` | `POST /v1/dppsByProductIds`; product IDs required; optional `limit` and `cursor` in the JSON body | `ReadDppIdsResponse` |
+| `readDppList()` | `GET /internal/dpps`; secured mode checks LIST | `DppApiResponse<JsonNode>` |
+| `readDppEvents(String)` | `GET /internal/dpps/{dppId}/events`; secured mode checks EVENTS_READ and ownership | `DppApiResponse<JsonNode>` |
+| `updateDppById(String, JsonNode)`; `updateDppById(String, JsonNode, DppRepresentation)` | `PATCH /v1/dpps/{dppId}`; partial JSON body; COMPRESSED by default | `DppApiResponse<JsonNode>` |
+| `deleteDppById(String)` | `DELETE /v1/dpps/{dppId}` | `DeleteDppResponse` |
+| `readDataElement(String, String)`; `readDataElement(String, String, DppRepresentation)` | `GET /v1/dpps/{dppId}/elements/{elementIdPath}`; COMPRESSED by default | `DppApiResponse<JsonNode>` |
+| `updateDataElement(String, String, JsonNode)`; `updateDataElement(String, String, JsonNode, DppRepresentation)` | `PATCH /v1/dpps/{dppId}/elements/{elementIdPath}`; DataElement JSON body; COMPRESSED by default | `DppApiResponse<JsonNode>` |
+| `postNewDppToRegistry(RegisterDppRequest)` | `POST /v1/registerDPP`; metadata JSON body | `RegisterDppResponse` |
+| `readDppList()` (Registry client) | `GET /internal/dpps` | `DppApiResponse<JsonNode>` (registered DPP IDs) |
+| `readDppByRegistryId(String)` | `GET /internal/dpps/{registryId}` | `DppApiResponse<JsonNode>` (metadata only) |
+| `readDppByDppId(String)` | `GET /internal/dpps/by-dpp-id/{dppId}` | `DppApiResponse<JsonNode>` (metadata only) |
+
+COMPRESSED is the default representation; the clients omit the representation query for it and send
+`representation=full` only for FULL. Dynamic path values are encoded as individual path segments.
+`HEAD /internal/dpps/{dppId}` is not exposed: the current Repository has no matching controller
+operation, and its route tests assert that OpenAPI does not define that HEAD operation. Health,
+administrative, and infrastructure-only endpoints also remain outside the client API.
 ## Boundaries and standards alignment
 
-These modules own generic HTTP, wrapper parsing, DTOs and exception mapping — not models, codecs, validators, persistence or demo runtime behavior. They provide no auth, retries, async API, cache or production-operational guarantee.
+These modules own generic HTTP, wrapper parsing, DTOs and exception mapping — not models, codecs, validators, persistence or demo runtime behavior. The Repository client forwards an optional caller-supplied bearer token; it does not acquire tokens or authorize access. The clients add no retries, async API or cache and make no production-operational guarantee.
 
 They implement **selected EN 18222:2026** API shapes, not a complete lifecycle specification, and only the singular RFC 9535 JSONPath subset documented above. EN Result uses `message` on output (legacy `messages` accepted on input); HTTP 501 has no Result body.
 ## Build and test
@@ -266,5 +315,5 @@ Requires JDK 17. Run from the repository root; on Windows use `mvnw.cmd`.
 ## Related documentation
 
 - [DPP datamodel](../dpp-datamodel/README.md) — concrete `Dpp4Fun` model, codec, and validation
-- [DPP demo](../dpp-sdk-demo/README.md) — runnable repository and registry services
+- [Local services and deployment assets](../deploy/README.md#deployment-presets) — repository and registry services
 - [Root README](../README.md) — Docker quick start and repository overview

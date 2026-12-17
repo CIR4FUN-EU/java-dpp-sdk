@@ -20,12 +20,32 @@ import java.util.concurrent.Executors;
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertThrows;
 import static org.junit.jupiter.api.Assertions.assertTrue;
+import static org.junit.jupiter.api.Assertions.assertFalse;
 
 class HttpDppRegistryClientNegativePathTest {
     @Test
     void constructorRejectsNonHttpAbsoluteBaseUrls() {
         assertThrows(IllegalArgumentException.class, () -> new HttpDppRegistryClient("relative/path"));
         assertThrows(IllegalArgumentException.class, () -> new HttpDppRegistryClient("ftp://example.test/api"));
+    }
+
+    @Test
+    void constructorRejectsEmbeddedUrlCredentialsWithoutEchoingThem() {
+        IllegalArgumentException error = assertThrows(IllegalArgumentException.class,
+                () -> new HttpDppRegistryClient("https://demo-user:demo-password@example.test/api"));
+        assertFalse(error.getMessage().contains("demo-user"));
+        assertFalse(error.getMessage().contains("demo-password"));
+    }
+
+    @Test
+    void constructorDoesNotEchoCredentialsFromMalformedUrls() {
+        IllegalArgumentException error = assertThrows(IllegalArgumentException.class,
+                () -> new HttpDppRegistryClient("https://demo-user:demo-password@bad host/api"));
+
+        for (Throwable cause = error; cause != null; cause = cause.getCause()) {
+            assertFalse(String.valueOf(cause.getMessage()).contains("demo-user"));
+            assertFalse(String.valueOf(cause.getMessage()).contains("demo-password"));
+        }
     }
 
     @Test

@@ -93,7 +93,10 @@ class PostgresCoreIntegrationTest {
         PostgresDppRepository repository = new PostgresDppRepository(dataSource());
         Instant at = Instant.parse("2026-01-02T10:00:00Z");
         DigitalProductPassport first = passport("urn:test:batch:first", "urn:test:batch:product:first", at, "one");
-        DigitalProductPassport second = passport("urn:test:batch:second", "urn:test:batch:product:second", at.plusSeconds(1), "two");
+        DigitalProductPassport secondBase = passport(
+                "urn:test:batch:second", "urn:test:batch:product:second", at.plusSeconds(1), "two");
+        DigitalProductPassport second = secondBase.toBuilder().dppHeader(secondBase.getDppHeader().toBuilder()
+                .economicOperatorId("urn:test:operator:foreign").build()).build();
         repository.create(first, new PostgresDppOperationContext("batch-first", at));
         repository.create(second, new PostgresDppOperationContext("batch-second", at.plusSeconds(1)));
 
@@ -106,6 +109,15 @@ class PostgresCoreIntegrationTest {
                 new DppPageRequest(firstPage.nextCursor(), 1));
         assertEquals(List.of("urn:test:batch:second"), secondPage.items());
         assertEquals("4", secondPage.nextCursor());
+
+        String operator = first.getDppHeader().getEconomicOperatorId();
+        assertEquals(first, repository.findCurrentByProductId("urn:test:batch:product:first", operator).orElseThrow());
+        assertTrue(repository.findCurrentByProductId("urn:test:batch:product:second", operator).isEmpty());
+        assertTrue(repository.findAllActiveDppIds(operator).contains("urn:test:batch:first"));
+        assertFalse(repository.findAllActiveDppIds(operator).contains("urn:test:batch:second"));
+        assertEquals(List.of("urn:test:batch:first", "urn:test:batch:first"),
+                repository.findActiveDppIdsByProductIds(List.of("urn:test:batch:product:second",
+                        "urn:test:batch:product:first", "missing", "urn:test:batch:product:first"), operator));
     }
 
     @Test

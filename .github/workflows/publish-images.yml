@@ -1,6 +1,6 @@
 name: Publish demo images to GHCR
 
-# Fires when the GitLab pipeline mirrors code into this GitHub repo's main branch.
+# Publishes from main. Branches and pull requests are gated by build.yml.
 on:
   push:
     branches: [main]
@@ -10,8 +10,13 @@ permissions:
   contents: read
   packages: write
 
+concurrency:
+  group: publish-demo-images
+  cancel-in-progress: false
+
 jobs:
   build-push:
+    if: github.ref == 'refs/heads/main'
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
@@ -22,9 +27,10 @@ jobs:
           java-version: "17"
           cache: maven
 
-      # Dockerfiles COPY pre-built *-exec.jars, so build the reactor first.
+      # Dockerfiles COPY pre-built *-exec.jars, so build the reactor first. This also
+      # runs dpp-auth/consumer-fixture/* through maven-invoker-plugin.
       - name: Build jars
-        run: ./mvnw -B -ntp -DskipTests clean package
+        run: ./mvnw -B -ntp clean install
 
       - name: Resolve version and lowercase owner
         id: meta
@@ -34,30 +40,63 @@ jobs:
 
       - uses: docker/setup-buildx-action@v3
 
+      - name: Build and verify all four deployment presets
+        env:
+          DPP_IMAGE_REGISTRY: cir4fun-ci
+          DPP_IMAGE_TAG: candidate
+        run: |
+          set -euo pipefail
+          docker build -t cir4fun-ci/dpp-repo-api:candidate -f dpp-repository/Dockerfile .
+          docker build -t cir4fun-ci/dpp-registry-api:candidate -f mock-eu-registry/Dockerfile .
+          docker pull postgres:16
+          docker pull quay.io/keycloak/keycloak:26.3.3
+          smoke_dir=$(mktemp -d)
+          cp -r deploy/. "$smoke_dir/"
+          cd "$smoke_dir"
+          for preset in cir4fun-open cir4fun-secure core-open core-secure; do
+            cp "configs/$preset.env" .env
+            (
+              trap 'docker compose down --volumes' EXIT
+              docker compose up -d --wait --pull never
+              curl --fail --silent --show-error http://127.0.0.1:8080/v3/api-docs >/dev/null
+              curl --fail --silent --show-error http://127.0.0.1:8081/v3/api-docs >/dev/null
+              if [[ "$preset" == *-secure ]]; then
+                curl --fail --silent --show-error http://localhost:8180/realms/cir4fun/.well-known/openid-configuration >/dev/null
+                status=$(curl --silent --show-error --output /dev/null --write-out '%{http_code}' \
+                  http://127.0.0.1:8080/internal/dpps)
+                [[ "$status" == 401 ]]
+              fi
+            )
+          done
+
       - uses: docker/login-action@v3
         with:
           registry: ghcr.io
           username: ${{ github.actor }}
           password: ${{ secrets.GITHUB_TOKEN }}
 
-      - name: Build & push dpp-repo-api
-        uses: docker/build-push-action@v6
-        with:
-          context: dpp-sdk-demo
-          file: dpp-sdk-demo/demo-dpp-repo/Dockerfile
-          push: true
-          tags: |
-            ghcr.io/${{ steps.meta.outputs.owner }}/dpp-repo-api:${{ steps.meta.outputs.version }}
-            ghcr.io/${{ steps.meta.outputs.owner }}/dpp-repo-api:latest
-            ghcr.io/${{ steps.meta.outputs.owner }}/dpp-repo-api:sha-${{ github.sha }}
-
-      - name: Build & push dpp-registry-api
-        uses: docker/build-push-action@v6
-        with:
-          context: dpp-sdk-demo
-          file: dpp-sdk-demo/mock-eu-registry/Dockerfile
-          push: true
-          tags: |
-            ghcr.io/${{ steps.meta.outputs.owner }}/dpp-registry-api:${{ steps.meta.outputs.version }}
-            ghcr.io/${{ steps.meta.outputs.owner }}/dpp-registry-api:latest
-            ghcr.io/${{ steps.meta.outputs.owner }}/dpp-registry-api:sha-${{ github.sha }}
+      - name: Push verified images and preserve existing version tags
+        env:
+          IMAGE_OWNER: ${{ steps.meta.outputs.owner }}
+          IMAGE_VERSION: ${{ steps.meta.outputs.version }}
+        run: |
+          set -euo pipefail
+          publish_version=true
+          for service in dpp-repo-api dpp-registry-api; do
+            ref="ghcr.io/$IMAGE_OWNER/$service:$IMAGE_VERSION"
+            if result=$(docker buildx imagetools inspect "$ref" 2>&1); then
+              publish_version=false
+            elif [[ "$result" != *"not found"* && "$result" != *"manifest unknown"* ]]; then
+              printf '%s\n' "$result" >&2
+              exit 1
+            fi
+          done
+          for service in dpp-repo-api dpp-registry-api; do
+            tags=(latest deployment-presets "sha-$GITHUB_SHA")
+            if [[ "$publish_version" == true ]]; then tags+=("$IMAGE_VERSION"); fi
+            for tag in "${tags[@]}"; do
+              ref="ghcr.io/$IMAGE_OWNER/$service:$tag"
+              docker tag "cir4fun-ci/$service:candidate" "$ref"
+              docker push "$ref"
+            done
+          done

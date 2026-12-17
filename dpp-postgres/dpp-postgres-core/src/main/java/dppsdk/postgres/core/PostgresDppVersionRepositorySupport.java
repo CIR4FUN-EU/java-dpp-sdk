@@ -47,6 +47,16 @@ public final class PostgresDppVersionRepositorySupport {
                 """.formatted(VERSION_COLUMNS), productId);
     }
 
+    public Optional<VersionRecord> findCurrentByProductId(Connection connection, String productId,
+            String economicOperatorId) throws SQLException {
+        return findSingle(connection, """
+                select %s
+                from dpp_passports p join dpp_versions v on v.passport_id = p.id
+                where p.product_id = ? and p.deleted_at is null and v.status = 'ACTIVE' and v.valid_to is null
+                  and v.content ->> 'economicOperatorId' = ?
+                """.formatted(VERSION_COLUMNS), productId, economicOperatorId);
+    }
+
     public Optional<VersionRecord> findVersionByDppId(Connection connection, String dppId, long versionNo)
             throws SQLException {
         try (PreparedStatement statement = connection.prepareStatement("""
@@ -121,6 +131,48 @@ public final class PostgresDppVersionRepositorySupport {
             while (resultSet.next()) dppIds.add(resultSet.getString("dpp_id"));
         }
         return dppIds;
+    }
+
+    public List<String> findAllActiveDppIds(Connection connection, String economicOperatorId) throws SQLException {
+        try (PreparedStatement statement = connection.prepareStatement("""
+                select p.dpp_id
+                from dpp_passports p join dpp_versions v on v.passport_id = p.id
+                where p.deleted_at is null and v.status = 'ACTIVE' and v.valid_to is null
+                  and v.content ->> 'economicOperatorId' = ?
+                order by p.dpp_id
+                """)) {
+            statement.setString(1, economicOperatorId);
+            return readDppIds(statement);
+        }
+    }
+
+    /** Finds IDs for one caller-selected input slice, retaining input order and duplicates. */
+    public List<String> findActiveDppIdsByProductIds(Connection connection, List<String> productIds,
+            String economicOperatorId) throws SQLException {
+        if (productIds.isEmpty()) return List.of();
+        Array values = connection.createArrayOf("varchar", productIds.toArray(String[]::new));
+        try (PreparedStatement statement = connection.prepareStatement("""
+                select p.dpp_id
+                from unnest(cast(? as varchar[])) with ordinality as input(product_id, order_index)
+                join dpp_passports p on p.product_id = input.product_id and p.deleted_at is null
+                join dpp_versions v on v.passport_id = p.id and v.status = 'ACTIVE' and v.valid_to is null
+                where v.content ->> 'economicOperatorId' = ?
+                order by input.order_index
+                """)) {
+            statement.setArray(1, values);
+            statement.setString(2, economicOperatorId);
+            return readDppIds(statement);
+        } finally {
+            values.free();
+        }
+    }
+
+    private static List<String> readDppIds(PreparedStatement statement) throws SQLException {
+        var ids = new ArrayList<String>();
+        try (ResultSet resultSet = statement.executeQuery()) {
+            while (resultSet.next()) ids.add(resultSet.getString("dpp_id"));
+        }
+        return ids;
     }
 
     public DppPage<String> findActiveDppIds(Connection connection, DppPageRequest request) throws SQLException {
@@ -316,9 +368,11 @@ public final class PostgresDppVersionRepositorySupport {
         }
     }
 
-    private Optional<VersionRecord> findSingle(Connection connection, String sql, String value) throws SQLException {
+    private Optional<VersionRecord> findSingle(Connection connection, String sql, String... values) throws SQLException {
         try (PreparedStatement statement = connection.prepareStatement(sql)) {
-            statement.setString(1, value);
+            for (int index = 0; index < values.length; index++) {
+                statement.setString(index + 1, values[index]);
+            }
             try (ResultSet resultSet = statement.executeQuery()) {
                 return resultSet.next() ? Optional.of(mapVersion(resultSet)) : Optional.empty();
             }

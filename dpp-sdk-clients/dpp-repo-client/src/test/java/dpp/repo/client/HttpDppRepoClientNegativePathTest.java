@@ -19,6 +19,25 @@ class HttpDppRepoClientNegativePathTest {
     }
 
     @Test
+    void constructorRejectsEmbeddedUrlCredentialsWithoutEchoingThem() {
+        IllegalArgumentException error = assertThrows(IllegalArgumentException.class,
+                () -> new HttpDppRepoClient("https://demo-user:demo-password@example.test/api"));
+        assertFalse(error.getMessage().contains("demo-user"));
+        assertFalse(error.getMessage().contains("demo-password"));
+    }
+
+    @Test
+    void constructorDoesNotEchoCredentialsFromMalformedUrls() {
+        IllegalArgumentException error = assertThrows(IllegalArgumentException.class,
+                () -> new HttpDppRepoClient("https://demo-user:demo-password@bad host/api"));
+
+        for (Throwable cause = error; cause != null; cause = cause.getCause()) {
+            assertFalse(String.valueOf(cause.getMessage()).contains("demo-user"));
+            assertFalse(String.valueOf(cause.getMessage()).contains("demo-password"));
+        }
+    }
+
+    @Test
     void createMapsStructuredNon2xxResponsesToApiException() throws Exception {
         try (TestServer server = server()) {
             server.httpServer().createContext("/v1/dpps", exchange ->

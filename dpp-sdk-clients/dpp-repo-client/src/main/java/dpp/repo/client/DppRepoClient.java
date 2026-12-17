@@ -22,9 +22,32 @@ public interface DppRepoClient {
 
     DppApiResponse<JsonNode> readDppById(String dppId, DppRepresentation representation);
 
+    /** Reads a DPP with optional per-call bearer authorization; false requests anonymous access. */
+    default DppApiResponse<JsonNode> readDppById(String dppId, DppRepresentation representation,
+            boolean includeAuthorization) {
+        if (includeAuthorization) return readDppById(dppId, representation);
+        throw new UnsupportedOperationException("Anonymous DPP reads are not supported by this client implementation");
+    }
+
+    /** Lists active DPP IDs. In secured mode this requires the LIST grant. */
+    default DppApiResponse<JsonNode> readDppList() {
+        throw new UnsupportedOperationException("DPP listing is not supported by this client implementation");
+    }
+
+    /** Reads lifecycle event records. In secured mode this requires the EVENTS_READ grant and ownership. */
+    default DppApiResponse<JsonNode> readDppEvents(String dppId) {
+        throw new UnsupportedOperationException("DPP lifecycle events are not supported by this client implementation");
+    }
+
     DppApiResponse<JsonNode> readDppByProductId(String productId);
 
     DppApiResponse<JsonNode> readDppByProductId(String productId, DppRepresentation representation);
+
+    /** Reads the allowlisted public disclosure of a DPP anonymously via {@code GET /v1/dpps/{dppId}}; returns the unwrapped payload. */
+    default JsonNode readPublicDisclosure(String dppId) {
+        throw new UnsupportedOperationException(
+                "Public disclosure is not supported by this client implementation");
+    }
 
     DppApiResponse<JsonNode> readDppVersionByIdAndDate(String dppId, Instant date);
 

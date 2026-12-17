@@ -7,6 +7,7 @@ import java.time.Instant;
 import java.util.List;
 import java.util.Objects;
 import java.util.Optional;
+import java.util.function.Supplier;
 
 import com.fasterxml.jackson.databind.JsonNode;
 import com.fasterxml.jackson.databind.ObjectMapper;
@@ -28,13 +29,21 @@ public class HttpDppRepoClient implements DppRepoClient {
     private static final String DPPS_BY_PRODUCT_ID_PATH = API_PREFIX + "/dppsByProductId/";
     private static final String DPPS_BY_ID_AND_DATE_PATH = API_PREFIX + "/dppsByIdAndDate/";
     private static final String DPPS_BY_PRODUCT_IDS_PATH = API_PREFIX + "/dppsByProductIds";
+    private static final String INTERNAL_DPPS_PATH = "/internal/dpps";
 
     private final String baseUrl;
     private final HttpClient httpClient;
     private final ObjectMapper objectMapper;
+    private final Supplier<Optional<String>> bearerTokenSupplier;
 
     public HttpDppRepoClient(String baseUrl) {
+        this(baseUrl, Optional::<String>empty);
+    }
+
+    /** Creates a repository client with an optional caller-managed bearer token supplier. */
+    public HttpDppRepoClient(String baseUrl, Supplier<Optional<String>> bearerTokenSupplier) {
         this.baseUrl = HttpSupport.normalizeBaseUrl(baseUrl);
+        this.bearerTokenSupplier = Objects.requireNonNull(bearerTokenSupplier, "bearerTokenSupplier");
         this.objectMapper = HttpSupport.buildObjectMapper();
         this.httpClient = HttpSupport.buildHttpClient();
     }
@@ -67,13 +76,40 @@ public class HttpDppRepoClient implements DppRepoClient {
 
     @Override
     public DppApiResponse<JsonNode> readDppById(String dppId, DppRepresentation representation) {
-        return optionalDppResponse("GET", dppPath(dppId) + selected(representation).querySuffix(), Optional.empty());
+        return readDppById(dppId, representation, true);
+    }
+
+    @Override
+    public DppApiResponse<JsonNode> readDppById(String dppId, DppRepresentation representation,
+            boolean includeAuthorization) {
+        return optionalDppResponse("GET", dppPath(dppId) + selected(representation).querySuffix(), Optional.empty(),
+                includeAuthorization);
+    }
+
+    @Override
+    public DppApiResponse<JsonNode> readDppList() {
+        return optionalDppResponse("GET", INTERNAL_DPPS_PATH, Optional.empty());
+    }
+
+    @Override
+    public DppApiResponse<JsonNode> readDppEvents(String dppId) {
+        return optionalDppResponse("GET", INTERNAL_DPPS_PATH + "/" + HttpSupport.encodePathSegment(dppId)
+                + "/events", Optional.empty());
     }
 
     @Override
     public DppApiResponse<JsonNode> readDppByProductId(String productId, DppRepresentation representation) {
         return optionalDppResponse("GET", DPPS_BY_PRODUCT_ID_PATH + HttpSupport.encodePathSegment(productId)
                 + selected(representation).querySuffix(), Optional.empty());
+    }
+
+    @Override
+    public JsonNode readPublicDisclosure(String dppId) {
+        JsonNode disclosure = sendForApiResponse("GET", dppPath(dppId), Optional.empty(), false).getPayload();
+        if (disclosure == null || !disclosure.isObject()) {
+            throw HttpSupport.missingRequiredResponseField("payload");
+        }
+        return disclosure;
     }
 
     @Override
@@ -110,6 +146,11 @@ public class HttpDppRepoClient implements DppRepoClient {
 
     private DppApiResponse<JsonNode> optionalDppResponse(String method, String path, Optional<String> body) {
         return sendForApiResponse(method, path, body);
+    }
+
+    private DppApiResponse<JsonNode> optionalDppResponse(String method, String path, Optional<String> body,
+            boolean includeAuthorization) {
+        return sendForApiResponse(method, path, body, includeAuthorization);
     }
 
     private DppApiResponse<JsonNode> requiredPayloadResponse(String method, String path, Optional<String> body) {
@@ -168,8 +209,12 @@ public class HttpDppRepoClient implements DppRepoClient {
     }
 
     private DppApiResponse<JsonNode> sendForApiResponse(String method, String path, Optional<String> body) {
-        HttpRequest request = HttpSupport.jsonRequest(HttpSupport.resolve(baseUrl, path), method, body);
-        HttpResponse<String> response = HttpSupport.send(httpClient, request);
+        return sendForApiResponse(method, path, body, true);
+    }
+
+    private DppApiResponse<JsonNode> sendForApiResponse(String method, String path, Optional<String> body,
+            boolean includeAuthorization) {
+        HttpResponse<String> response = send(method, path, body, includeAuthorization);
         HttpSupport.requireSuccess(response, objectMapper);
         if (response.statusCode() == 204) {
             DppApiResponse<JsonNode> noContent = new DppApiResponse<>();
@@ -179,6 +224,23 @@ public class HttpDppRepoClient implements DppRepoClient {
         DppApiResponse<JsonNode> apiResponse = HttpSupport.parseApiResponse(objectMapper, response.body());
         HttpSupport.requireApiSuccess(apiResponse, response.body());
         return apiResponse;
+    }
+
+    private HttpResponse<String> send(String method, String path, Optional<String> body) {
+        return send(method, path, body, true);
+    }
+
+    private HttpResponse<String> send(String method, String path, Optional<String> body, boolean includeAuthorization) {
+        Optional<String> token = includeAuthorization
+                ? Objects.requireNonNull(bearerTokenSupplier.get(), "bearer token supplier result")
+                : Optional.empty();
+        token.ifPresent(value -> {
+            if (value.isBlank() || value.chars().anyMatch(Character::isWhitespace))
+                throw new IllegalArgumentException("Bearer token must be a non-blank compact token");
+        });
+        HttpRequest request = HttpSupport.jsonRequest(HttpSupport.resolve(baseUrl, path), method, body,
+                includeAuthorization ? token : Optional.empty());
+        return HttpSupport.send(httpClient, request);
     }
 
     private static String dppPath(String dppId) {

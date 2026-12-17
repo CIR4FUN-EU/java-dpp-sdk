@@ -57,7 +57,7 @@ class PostgresProjectionDdlGeneratorTest {
 
     @Test void schemaManagerConstructionDoesNotConnectOrApplyDdl() {
         int[] connections = {0};
-        DataSource dataSource = (DataSource) Proxy.newProxyInstance(getClass().getClassLoader(), new Class[]{DataSource.class}, (proxy, method, args) -> {
+        DataSource dataSource = (DataSource) Proxy.newProxyInstance(getClass().getClassLoader(), new Class<?>[]{DataSource.class}, (proxy, method, args) -> {
             if (method.getName().equals("getConnection")) connections[0]++;
             return null;
         });

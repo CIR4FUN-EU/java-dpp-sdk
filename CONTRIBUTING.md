@@ -1,6 +1,6 @@
 ﻿# Contributing to the Java DPP SDK
 
-Thanks for helping improve the SDK. This guide covers development contributions to the Java repository. For SDK usage, start with the [README](README.md).
+Thanks for helping improve the SDK. This guide covers development contributions to the Java repository. For SDK usage, start with the [README](README.md). Automated contributors should read [CLAUDE.md](CLAUDE.md), the short version of this guide.
 
 ## Development setup
 
@@ -13,18 +13,36 @@ cd java-dpp-sdk
 ./mvnw verify
 ```
 
-On Windows PowerShell, run `.\mvnw.cmd verify` instead. Add `clean` only when you intend to remove existing `target/` build output. The full build and test commands are documented in the [README build section](README.md#build-from-source).
+On Windows PowerShell, run `.\mvnw.cmd verify` instead. Add `clean` only when you intend to remove existing `target/` build output. The full build and test commands are documented in the [deployment guide](deploy/README.md#build-from-source).
 
 The full reactor requires JDK 17. PostgreSQL integration tests use Testcontainers and require a
 working Docker-compatible runtime; Compose-based demos require Docker Compose v2. If Docker is
 unavailable, record affected integration checks as blocked rather than treating skipped tests as
 passed.
 
-The reactor contains four independently parented projects: `dpp-datamodel` (`dpp-core`,
-`dpp4fun`), `dpp-postgres` (core, projections, events, and `dpp4fun-postgres`),
-`dpp-sdk-clients` (repository and registry payloads and clients), and `dpp-sdk-demo` (mock
-services and integration demo). The root POM aggregates these projects but is not their Maven
-parent. See each module README for module-specific setup.
+The reactor contains the independently parented `dpp-datamodel`, `dpp-postgres`, and
+`dpp-sdk-clients` projects, plus `dpp-auth`, root services (`dpp-repository` and
+`mock-eu-registry`), and the test-only `integration-tests` module. `deploy/` contains local Compose
+assets and `postman/` contains collections. The root POM aggregates the projects and parents
+`dpp-auth`, the root services and integration tests. See each module
+README for module-specific setup.
+
+`./mvnw verify` is the gate, and CI runs it on every branch and pull request
+(`.github/workflows/build.yml`). It also enforces, so you do not have to remember:
+
+- compiler warnings as errors (`-Xlint`, minus the categories tracked in
+  [docs/LINT_BACKLOG.md](docs/LINT_BACKLOG.md));
+- that `dpp-datamodel`, `dpp-postgres`, `dpp-sdk-clients` and `dpp-auth` pull in no Spring;
+- one version per dependency (`dependencyConvergence`);
+- that `dpp-auth/consumer-fixture/*` still build against the SDK as published artifacts.
+
+While iterating, `./mvnw -B -ntp -DskipTests test-compile` runs the enforcer rules and
+compiles main and test sources with lint in about a minute, without the test suite. It is an
+inner loop, not a substitute for `verify`.
+
+Each rule lives in the POM that owns it. After changing one, re-run
+`python3 scripts/probe.py guardrail-probes.json` to prove it still fires. When a mistake
+recurs, add a rule, a type or a test rather than a paragraph here.
 
 The repository currently has no Maven artifact publishing workflow or documented Maven release
 procedure; `.github/workflows/publish-images.yml` publishes container images only. Do not infer a
@@ -32,7 +50,7 @@ Maven publication process from that workflow.
 
 ## Making changes
 
-- Keep changes in the module that owns the behavior: `dpp-datamodel` for DPP models and validation, `dpp-postgres` for PostgreSQL persistence, `dpp-sdk-clients` for generic HTTP clients, and `dpp-sdk-demo` for demos and mock services.
+- Keep changes in the module that owns the behavior: `dpp-datamodel` for DPP models and validation, `dpp-auth` for framework-independent access functions, `dpp-postgres` for PostgreSQL persistence, `dpp-sdk-clients` for generic HTTP clients, `dpp-repository` and `mock-eu-registry` for their service APIs, and `integration-tests` for cross-module journeys.
 - Add or update focused tests for changed behavior. Preserve existing tests and public API and JSON
   compatibility; for intentional breaking changes, include migration guidance and coordinate the
   release impact with maintainers.

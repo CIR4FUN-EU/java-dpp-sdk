@@ -261,7 +261,7 @@ class DataFormatValueValidationTest {
     }
 
     private static DataElementCollection collection(String id, DataElement... values) {
-        return (DataElementCollection) new DataElementCollection.Builder().elementId(id)
+        return new DataElementCollection.Builder().elementId(id)
                 .dataElements(List.of(values)).build();
     }
 

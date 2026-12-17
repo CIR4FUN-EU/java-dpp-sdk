@@ -1,0 +1,19 @@
+{
+  "schemaVersion": "1",
+  "policyId": "synthetic-core-required-test",
+  "policyVersion": "1.0.0",
+  "semanticProfileId": "core",
+  "semanticProfileVersion": "1.0.0",
+  "public": {
+    "allowedHeaderPaths": ["digitalProductPassportId"],
+    "allowedSemanticPaths": []
+  },
+  "roles": {
+    "MANUFACTURER": {"scope": "OWN_ORGANIZATION", "read": ["*"], "write": ["*", "header.dppStatus"]},
+    "AUTHORIZED_REPRESENTATIVE": {"scope": "OWN_ORGANIZATION", "read": ["*"], "write": ["label"]},
+    "DISTRIBUTOR": {"scope": "OWN_ORGANIZATION", "read": ["*"]},
+    "MARKET_SURVEILLANCE_AUTHORITY": {"scope": "ANY", "read": ["*"]},
+    "RECYCLER": {"scope": "ANY", "read": ["label"]},
+    "PROFESSIONAL_REPAIRER": {"scope": "ANY", "read": ["label"], "write": ["label"]}
+  }
+}

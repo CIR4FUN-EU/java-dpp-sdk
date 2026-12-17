@@ -1,13 +1,13 @@
 # DPP SDK (Java)
 
-Java 17 / Maven SDK for building, validating, serializing and exchanging Digital Product Passports. Contains an EN 18223-oriented core model, a typed Cir4Fun furniture profile, optional PostgreSQL persistence, generic HTTP clients, and demo repository and registry services.
+Java 17 / Maven SDK for building, validating, serializing and exchanging Digital Product Passports. Contains an EN 18223-oriented core model, a typed Cir4Fun furniture profile, field-level EN 18239 access control, optional PostgreSQL persistence, generic HTTP clients, and demo repository and registry services.
 
 <p align="center">
   <img src="docs/dpp-sdk-components.drawio.png" width="520"
-       alt="DPP SDK components: datamodels, repository, registry, clients and example code as ready-made building blocks around your own business logic and UI">
+       alt="DPP SDK components: datamodels, access control, repository, registry, clients and example code as ready-made building blocks around your own business logic and UI">
 </p>
 
-The SDK gives you the datamodels, repository persistence, HTTP clients, a registry and runnable example code as ready-made blocks that plug together. Your business logic and UI are the only part you build yourself.
+The SDK gives you the datamodels, access policy, repository persistence, HTTP clients, a registry and runnable example code as ready-made blocks that plug together. Your business logic and UI are the only part you build yourself.
 
 The demo services are examples, not production deployments.
 
@@ -17,10 +17,13 @@ Source and releases: [CIR4FUN-EU/java-dpp-sdk](https://github.com/CIR4FUN-EU/jav
 
 Coverage is partial throughout. No validation result in this SDK proves legal compliance or certification.
 
-- **EN 18219 — identifiers:** local checks for selected GS1 Digital Link and GLN methods, when the caller supplies a validation context. No issuance, online resolution or global uniqueness.
+- **EN 18219 — identifiers:** local checks for selected GS1 Digital Link, GLN and Identification Link methods, when the caller supplies a validation context. No issuance, online resolution or global uniqueness.
 - **EN 18221 — persistence:** canonical JSONB revisions with history and point-in-time reads. Retention, backup, security and deployment are out of scope.
-- **EN 18222 — APIs:** both the repository and the registry expose the standardised API as specified — EN 18222 routes, operation names, result envelopes and FULL/COMPRESSED representations — not a bespoke interface. Client code written against the standard works against them unchanged. The implemented set of operations is a selected subset, and conformance is not certified.
+- **EN 18222 — APIs:** both the repository and the registry expose the standardised API as specified — EN 18222 routes, operation names, result envelopes and FULL/COMPRESSED representations — not a bespoke interface. Client code written against the standard works against them unchanged. The implemented set of operations is a selected subset, route availability depends on the security mode, and conformance is not certified.
 - **EN 18223 — DPP content:** passport header, five DataElement forms, expanded and compressed JSON, local semantic and format validation.
+- **EN 18239 — access rights:** all 13 actor roles with organization scope, field-level read and write grants, explicit public disclosure and default-deny access; see [`dpp-auth`](dpp-auth/README.md). Consumer-owned identity governance, approved disclosure policies and infrastructure hardening are out of scope.
+- **EN 18246 — data authentication:** JWT signatures authenticate access tokens. Authentication and integrity of the passport data itself are out of scope.
+- **OAuth 2.0 and JWT (RFC 6749, 6750, 7515, 7517, 7519, 8725):** secured mode is an OAuth 2.0 resource server — bearer JWTs, JWS verification (RS256 by default), keys from a configured JWKS endpoint, issuer, time, audience and optional purpose validation, and roles and organizations read from configurable claims, so any compliant provider works. Token issuance, refresh and provider operation are out of scope; see [configure security](deploy/README.md#configure-security).
 - **Cir4Fun D4.1:** 19 general aspects and six Characteristics variants as typed immutable views.
 
 Known limitations and unresolved source disagreements are recorded in the [model guide](dpp-datamodel/MODEL_GUIDE.md#source-decisions-and-model-limitations). In short: compressed JSON omits some semantic metadata, so expansion is best-effort; the generic clients transport JSON without validating domain content; the demo services establish no production security or durability; and the registry records supplied identifiers without fetching repository content.
@@ -32,23 +35,24 @@ Known limitations and unresolved source disagreements are recorded in the [model
 Needs Docker with Compose v2 — no local Java or Maven. Run from the repository root:
 
 ```bash
-docker compose -f dpp-sdk-demo/docker-compose.postgres.yml up -d
+docker compose -f deploy/compose.yaml --env-file deploy/configs/cir4fun-secure.env up -d --wait --pull always
 ```
 
-This pulls the published repository and registry images and starts each with its own PostgreSQL 16 database. Then:
+This pulls the published repository and registry images and starts each with its own PostgreSQL 16 database, plus a local Keycloak with synthetic demo identities. Then:
 
 | Service | Health | Swagger UI |
 | --- | --- | --- |
 | Repository API | [:8080/health](http://localhost:8080/health) | [:8080/swagger-ui/index.html](http://localhost:8080/swagger-ui/index.html) |
 | Registry API | [:8081/health](http://localhost:8081/health) | [:8081/swagger-ui/index.html](http://localhost:8081/swagger-ui/index.html) |
+| Keycloak (secured presets) | [:8180](http://localhost:8180) | — |
 
 Both health endpoints return JSON with `status` `UP`. Stop with `down` (add `-v` to delete the database volumes and their data):
 
 ```bash
-docker compose -f dpp-sdk-demo/docker-compose.postgres.yml down
+docker compose -f deploy/compose.yaml --env-file deploy/configs/cir4fun-secure.env down
 ```
 
-The command above needs no configuration; Compose carries working defaults. To change ports, image tag, storage backend or validation profile, copy `dpp-sdk-demo/.env.example` to `dpp-sdk-demo/.env` and edit it — see the [demo README](dpp-sdk-demo/README.md) for those settings and for running the services from local JARs.
+The command above needs no configuration; the preset carries working defaults. Four presets in `deploy/configs/` cover the DPP4Fun furniture model and the generic Core model, each in open or secured mode. To change ports, image tag, storage backend, validation profile or identity provider, copy a preset and edit it — see the [deployment guide](deploy/README.md) for those settings, for [obtaining a local token](deploy/README.md#obtain-a-local-token) and [reading a protected passport](deploy/README.md#read-a-protected-passport), and for [using the images in your own project](deploy/README.md#use-the-images-in-your-own-project).
 
 ## Build from source
 
@@ -62,9 +66,13 @@ Needs JDK 17 with `JAVA_HOME` set. The Maven wrapper is included.
 To build and run the demo API images from this checkout instead of the published ones:
 
 ```bash
-./mvnw clean package
-docker compose -f dpp-sdk-demo/docker-compose.yml up -d --build
+./mvnw clean verify
+docker build -t cir4fun-local/dpp-repo-api:candidate -f dpp-repository/Dockerfile .
+docker build -t cir4fun-local/dpp-registry-api:candidate -f mock-eu-registry/Dockerfile .
+docker compose -f deploy/compose.yaml --env-file deploy/configs/cir4fun-secure.env --env-file deploy/configs/local-images.env up -d --wait
 ```
+
+Keep the local image override last on every Compose command for that stack — see [build from source](deploy/README.md#build-from-source).
 
 ## Architecture
 
@@ -72,7 +80,7 @@ The detailed module view behind the component overview above:
 
 ![Java DPP SDK architecture](docs/dpp-sdk-architecture.drawio.png)
 
-The canonical passport belongs to `dpp-core`; `dpp4fun` supplies immutable typed views over that same model. The PostgreSQL modules store complete revisions plus derived query and audit data. The HTTP clients accept JSON without depending on domain models. The demo repository stores full passports; the demo registry stores only metadata, in its own backend.
+The canonical passport belongs to `dpp-core`; `dpp4fun` supplies immutable typed views over that same model. The PostgreSQL modules store complete revisions plus derived query data and optional lifecycle events. The HTTP clients accept JSON without depending on domain models. The repository uses `dpp-auth` for access decisions and public projection, and stores full passports; the mock registry stores only metadata, in its own backend.
 
 [Editable Draw.io source](docs/dpp-sdk-architecture.drawio) — both diagrams are pages in this one file.
 
@@ -81,11 +89,17 @@ The canonical passport belongs to `dpp-core`; `dpp4fun` supplies immutable typed
 | Module | Responsibility | Start here |
 | --- | --- | --- |
 | `dpp-datamodel` | Canonical core model, validation, codecs, typed DPP4Fun profile | [README](dpp-datamodel/README.md) · [model guide](dpp-datamodel/MODEL_GUIDE.md) |
-| `dpp-postgres` | Optional PostgreSQL persistence, projections, audit events | [README](dpp-postgres/README.md) |
+| `dpp-auth` | Framework-independent access policy, EN 18239 roles, field-level grants, public disclosure | [README](dpp-auth/README.md) |
+| `dpp-postgres` | Optional PostgreSQL persistence, projections, lifecycle events | [README](dpp-postgres/README.md) |
 | `dpp-sdk-clients` | Model-independent repository and registry HTTP clients | [README](dpp-sdk-clients/README.md) |
-| `dpp-sdk-demo` | Demo repository service, mock registry, Docker setup, runnable integration demo | [README](dpp-sdk-demo/README.md) · [presenter guide](dpp-sdk-demo/DEMO_GUIDE.md) |
+| `dpp-repository` | Repository API service with memory/PostgreSQL backends and secured mode | [README](dpp-repository/README.md) · [demo guide](dpp-repository/DEMO_GUIDE.md) |
+| `mock-eu-registry` | Mock registry API storing registration metadata | [README](mock-eu-registry/README.md) |
+| `integration-tests` | Test-only integration journeys across SDK, repository and registry | [README](integration-tests/README.md) |
+| `deploy` | Compose presets and Keycloak configuration for the demo stack | [README](deploy/README.md) |
 
-`dpp-sdk-demo` is runnable reference code, not a consumer library. For a working end-to-end flow — build a typed passport, validate, serialize, create/read/update/register over HTTP — run the integration demo's `all` mode; see the [demo README](dpp-sdk-demo/README.md#run-the-integration-demo).
+`dpp-repository`, `mock-eu-registry` and `deploy` are runnable reference code, not consumer libraries. For a working end-to-end flow — build a typed passport, validate, serialize, create/read/update/register over HTTP, with or without a token — see the [client README](dpp-sdk-clients/README.md).
+
+In secured mode the repository is an OAuth 2.0 resource server: every authenticated read is filtered to the fields the caller's EN 18239 roles may read, changes are accepted only within the caller's write grant, and anything not granted is denied, apart from explicitly public disclosure. The decisions live in `dpp-auth`, so the same policy can be reused outside this repository.
 
 ## Consumer Maven artifacts
 
@@ -93,16 +107,17 @@ All artifacts share one version per release. Set it once and use `${dpp.version}
 
 ```xml
 <properties>
-  <dpp.version>0.6.0</dpp.version>
+  <dpp.version>X.Y.Z</dpp.version> <!-- latest release tag -->
 </properties>
 ```
 
-This table is the only place the docs name a version; the [changelog](CHANGELOG.md) lists what each release changed.
+The [changelog](CHANGELOG.md) lists what each release changed.
 
 | Purpose | Maven coordinate |
 | --- | --- |
 | Generic DPP core | `dpp.datamodel:dpp-core` |
 | Typed DPP4Fun model | `dpp.datamodel:dpp4fun` |
+| Access policy and public projection | `dpp.datamodel:dpp-auth` |
 | PostgreSQL persistence | `dpp.postgres:dpp-postgres-core`, `dpp.postgres:dpp4fun-postgres` |
 | Repository client | `dpp.client:dpp-repo-client`, `dpp.client:dpp-repo-payloads` |
 | Registry client | `dpp.client:dpp-registry-client`, `dpp.client:dpp-registry-payloads` |

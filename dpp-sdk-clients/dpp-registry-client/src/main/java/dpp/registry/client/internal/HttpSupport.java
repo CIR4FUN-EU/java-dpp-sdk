@@ -16,6 +16,8 @@ import dpp.registry.payloads.DppStatusCode;
 
 import java.io.IOException;
 import java.net.URI;
+import java.net.URLEncoder;
+import java.nio.charset.StandardCharsets;
 import java.net.http.HttpClient;
 import java.net.http.HttpRequest;
 import java.net.http.HttpResponse;
@@ -56,11 +58,16 @@ public final class HttpSupport {
         while (trimmed.endsWith("/")) {
             trimmed = trimmed.substring(0, trimmed.length() - 1);
         }
-        URI uri = URI.create(trimmed);
+        URI uri;
+        try {
+            uri = URI.create(trimmed);
+        } catch (IllegalArgumentException ignored) {
+            throw new IllegalArgumentException("baseUrl must be a valid HTTP(S) URL");
+        }
         String scheme = uri.getScheme();
-        if (!uri.isAbsolute() || uri.getHost() == null
+        if (!uri.isAbsolute() || uri.getHost() == null || uri.getUserInfo() != null
                 || !("http".equalsIgnoreCase(scheme) || "https".equalsIgnoreCase(scheme))) {
-            throw new IllegalArgumentException("baseUrl must be an absolute HTTP(S) URL with a host");
+            throw new IllegalArgumentException("baseUrl must be an absolute HTTP(S) URL with a host and no user-info");
         }
         return trimmed;
     }
@@ -71,6 +78,11 @@ public final class HttpSupport {
             normalized = "/" + normalized;
         }
         return URI.create(baseUrl + normalized);
+    }
+
+    public static String encodePathSegment(String value) {
+        return URLEncoder.encode(Objects.requireNonNull(value, "path value must not be null"), StandardCharsets.UTF_8)
+                .replace("+", "%20");
     }
 
     public static String serializeJson(ObjectMapper objectMapper, Object value) {

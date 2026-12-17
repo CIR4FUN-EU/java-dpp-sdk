@@ -433,7 +433,7 @@ class DppValidatorTest {
     }
 
     private static DataElementCollection collection(String id, List<DataElement> elements) {
-        return (DataElementCollection) new DataElementCollection.Builder()
+        return new DataElementCollection.Builder()
                 .elementId(id).dataElements(elements).build();
     }
 

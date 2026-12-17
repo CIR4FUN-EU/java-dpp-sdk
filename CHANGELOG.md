@@ -2,6 +2,37 @@
 
 All notable changes are documented using [Keep a Changelog](https://keepachangelog.com/en/1.1.0/). Version selection follows the project's pre-1.0 [Semantic Versioning](https://semver.org/spec/v2.0.0.html) policy.
 
+## [0.7.0] - 2026-12-07
+
+### Added
+
+- Added the reusable `dpp-auth` library for field-level authorization by the EN 18239 actor roles (`ActorRole`, for example `MANUFACTURER`, `RECYCLER`, `MARKET_SURVEILLANCE_AUTHORITY`). A versioned JSON policy gives each role a scope (`OWN_ORGANIZATION` or `ANY`) and the field paths it may `read` and `write`: one field (`nameplate.brand`), a whole branch (`nameplate`), repeated items (`materialSet.*.name`), everything (`*`) or a mutable header field (`header.dppStatus`). `FieldAccess` filters reads and checks that changes stay within the write grant; `PublicDisclosureProjector` builds the anonymous allowlisted view.
+- Added secured-mode authorization to the Repository reference service for any OAuth 2.0 provider: JWT verification against a configured issuer, JWKS, audience and signing algorithms (`dpp.repo.security.jws-algorithms`), an optional access-token purpose check, and EN 18239 roles and (multi-valued) organizations read from configurable claims (`dpp.repo.security.claims.roles`, `dpp.repo.security.claims.organization`).
+- Added a local Keycloak example with EN 18239 realm roles, organization group attributes and demo clients for manufacturer, authorized representative, distributor, recycler and market surveillance authority.
+- Added a [mock-oauth2-server](https://github.com/navikt/mock-oauth2-server) configuration and instructions for testing the Repository with a second, non-Keycloak provider (ES256 signatures, namespaced role and organization claims, no purpose claim).
+- Added Java client operations for Repository list and lifecycle-event reads, Registry list and metadata lookups, anonymous same-endpoint DPP reads, and the public disclosure view.
+
+### Changed
+
+- In secured mode, `GET /v1/dpps/{dppId}` returns the allowlisted public projection without credentials and, for a valid bearer, the passport filtered to the fields the caller may read, in FULL or COMPRESSED representation. Element reads, history and product lookup are filtered the same way, and element selectors address the caller's filtered view. Invalid presented credentials return 401; a passport the caller may not read returns 404; changes outside the write grant return 403.
+- Removed `/demo/views/dpps/{dppId}`; the public disclosure is served by anonymous `GET /v1/dpps/{dppId}`. `DppRepoClient.readPublicDisclosure` now calls that route without bearer credentials and returns the unwrapped payload.
+- Deployment uses a single `deploy/compose.yaml` with the four presets, defaulting to the release image tags; `compose-postgres.yml`, `compose-demo-open.yml` and `compose-secure-demo.yml` are removed, and the Keycloak realm and Core policy each exist once as files.
+- Renamed the Repository Maven artifact `demo:demo-dpp-repo` to `demo:dpp-repository`, matching its directory; the executable JAR is now `dpp-repository-<version>-exec.jar`.
+
+### Security
+
+- Create, update, soft delete, lifecycle events, listing and batch lookup derive from the read and write grants; roles scoped to `ANY` can read but not create, delete or enumerate. Field grants apply only to passports whose content specifications the policy's profile supports, and identifiers and the economic operator cannot be granted for writing. Core and DPP4Fun secured-mode profiles have regression coverage, including a live journey and the Postman security collection against Keycloak.
+
+### Fixed
+
+- Repaired the demo-open and secured-mode Postman collections and environments, including stable request identities, fail-closed token handling, and the mounted Core policy path.
+- A failed token request in the Postman security collection now fails the run instead of silently skipping the protected requests.
+- The image publication smoke test checks a protected route for 401, since the anonymous DPP read returns the public projection.
+
+### Documentation
+
+- Updated Java client endpoint guidance and the release/demo instructions for the current routes, security modes, representations, and image tags.
+
 ## [0.6.0]
 
 ### Breaking API and model changes
@@ -153,3 +184,4 @@ All notable changes are documented using [Keep a Changelog](https://keepachangel
 [0.5.0]: https://github.com/CIR4FUN-EU/dpp-sdk/releases/tag/v0.5.0
 [0.5.1]: https://github.com/CIR4FUN-EU/dpp-sdk/releases/tag/v0.5.1
 [0.3.0]: https://github.com/CIR4FUN-EU/dpp-sdk/releases/tag/v0.3.0
+[0.7.0]: https://github.com/CIR4FUN-EU/dpp-sdk/compare/v0.5.1...v0.7.0

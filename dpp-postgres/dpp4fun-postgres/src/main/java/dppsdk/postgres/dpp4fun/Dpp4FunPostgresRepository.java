@@ -103,6 +103,10 @@ public final class Dpp4FunPostgresRepository {
     public Optional<Dpp4Fun> findCurrentByProductId(String productId) {
         return query(connection -> versions.findCurrentByProductId(connection, productId).map(v -> readVersion(connection, v.versionId())));
     }
+    public Optional<Dpp4Fun> findCurrentByProductId(String productId, String economicOperatorId) {
+        return query(connection -> versions.findCurrentByProductId(connection, productId, economicOperatorId)
+                .map(version -> readVersion(connection, version.versionId())));
+    }
     public Optional<Dpp4Fun> findByProductIdAt(String productId, Instant at) {
         return query(connection -> versions.findByProductIdAt(connection, productId, at).map(v -> readVersion(connection, v.versionId())));
     }
@@ -113,6 +117,12 @@ public final class Dpp4FunPostgresRepository {
     public boolean existsAnyByDppId(String dppId) { return query(c -> versions.existsAnyByDppId(c, dppId)); }
     public Optional<Long> findCurrentVersionNoByDppId(String dppId) { return query(c -> versions.findCurrentVersionNoByDppId(c, dppId)); }
     public List<String> findAllActiveDppIds() { return query(versions::findAllActiveDppIds); }
+    public List<String> findAllActiveDppIds(String economicOperatorId) {
+        return query(connection -> versions.findAllActiveDppIds(connection, economicOperatorId));
+    }
+    public List<String> findActiveDppIdsByProductIds(List<String> productIds, String economicOperatorId) {
+        return query(connection -> versions.findActiveDppIdsByProductIds(connection, productIds, economicOperatorId));
+    }
     public DppPage<String> findActiveDppIdsByProductIds(List<String> productIds, DppPageRequest pageRequest) {
         return query(c -> queries.findActiveDppIdsByProductIds(c, productIds, pageRequest));
     }
