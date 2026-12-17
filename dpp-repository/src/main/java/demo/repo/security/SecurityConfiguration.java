@@ -63,7 +63,12 @@ class SecurityConfiguration {
         if (!SetOfModes.isValid(mode)) throw new IllegalStateException("dpp.repo.security.mode must be secured or demo-open");
         if ("demo-open".equals(mode) && !environment.acceptsProfiles(Profiles.of("demo-open")))
             throw new IllegalStateException("demo-open is available only with the explicit local demo-open profile");
-        http.csrf(csrf -> csrf.disable());
+        // CSRF abuses credentials the browser sends on its own (cookies). Requests without cookies, with a
+        // bearer header, or in credential-free demo-open mode have nothing to forge and skip the token check;
+        // anonymous calls then still get 401 from authentication instead of a CSRF rejection.
+        http.csrf(csrf -> csrf.ignoringRequestMatchers(request -> "demo-open".equals(mode)
+                || request.getHeader("Cookie") == null
+                || String.valueOf(request.getHeader("Authorization")).regionMatches(true, 0, "Bearer ", 0, 7)));
         if ("demo-open".equals(mode)) {
             http.authorizeHttpRequests(auth -> auth.anyRequest().permitAll());
         } else {
