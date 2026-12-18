@@ -4,8 +4,8 @@ import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
-import demo.repo.DemoRepoApplication;
-import demo.repo.service.DppRepoService;
+import dpp.repository.DemoRepoApplication;
+import dpp.repository.service.DppRepoService;
 import java.util.Set;
 import java.util.Arrays;
 import java.lang.reflect.Modifier;
@@ -34,13 +34,13 @@ class RepositoryLayerArchitectureTest {
         Set<Class<?>> controllers = mappings.getHandlerMethods().values().stream()
                 .map(handler -> handler.getBeanType())
                 .filter(type -> type.isAnnotationPresent(RestController.class))
-                .filter(type -> type.getPackageName().startsWith("demo.repo."))
+                .filter(type -> type.getPackageName().startsWith("dpp.repository."))
                 .collect(Collectors.toSet());
 
         assertEquals(Set.of("DppLifecycleController", "DppLookupController", "DppElementController",
                         "InternalDppController", "RepositoryInfoController"),
                 controllers.stream().map(Class::getSimpleName).collect(Collectors.toSet()));
-        assertTrue(controllers.stream().allMatch(type -> type.getPackageName().equals("demo.repo.api.controller")));
+        assertTrue(controllers.stream().allMatch(type -> type.getPackageName().equals("dpp.repository.api.controller")));
         for (Class<?> controller : controllers) {
             for (var constructor : controller.getDeclaredConstructors()) {
                 assertTrue(Arrays.stream(constructor.getParameterTypes())
@@ -61,14 +61,14 @@ class RepositoryLayerArchitectureTest {
 
     private static boolean isUnguardedDependency(Class<?> type) {
         String name = type.getPackageName();
-        return name.startsWith("demo.repo.repository")
-                || (name.startsWith("demo.repo.service") && type != DppRepoService.class);
+        return name.startsWith("dpp.repository.repository")
+                || (name.startsWith("dpp.repository.service") && type != DppRepoService.class);
     }
 
     @Test
     void springRegistersUniqueRepositoryRouteMappings() {
         var routes = mappings.getHandlerMethods().entrySet().stream()
-                .filter(entry -> entry.getValue().getBeanType().getPackageName().equals("demo.repo.api.controller"))
+                .filter(entry -> entry.getValue().getBeanType().getPackageName().equals("dpp.repository.api.controller"))
                 .flatMap(entry -> entry.getKey().getMethodsCondition().getMethods().stream()
                         .flatMap(method -> entry.getKey().getPatternValues().stream()
                                 .map(path -> method + " " + path)))

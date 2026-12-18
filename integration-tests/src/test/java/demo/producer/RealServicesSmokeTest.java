@@ -10,7 +10,7 @@ import static org.junit.jupiter.api.Assertions.assertTrue;
 import demo.producer.support.DemoDppFactory;
 import dpp.registry.client.DppRegistryClient;
 import demo.registry.MockEuRegistryApplication;
-import demo.repo.DemoRepoApplication;
+import dpp.repository.DemoRepoApplication;
 import dpp.registry.client.HttpDppRegistryClient;
 import dpp.registry.payloads.RegisterDppRequest;
 import dpp.repo.client.HttpDppRepoClient;
