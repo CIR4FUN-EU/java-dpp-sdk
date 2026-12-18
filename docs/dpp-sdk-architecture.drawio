@@ -40,7 +40,7 @@
         <mxCell id="pgfurniture" parent="1" vertex="1" value="&lt;b&gt;dpp4fun-postgres&lt;/b&gt;&lt;br&gt;Furniture persistence and typed search&lt;br&gt;Direct model dependencies · dpp-core and dpp4fun" style="rounded=1;whiteSpace=wrap;html=1;arcSize=8;fillColor=#FFFFFF;strokeColor=#DB4437;strokeWidth=1.5;verticalAlign=middle;align=center;spacingTop=0;fontSize=12;fontColor=#1A2B45;shadow=1;">
           <mxGeometry as="geometry" x="304" y="329" width="310" height="71" />
         </mxCell>
-        <mxCell id="clients" parent="1" vertex="1" value="dpp-sdk-clients" style="rounded=1;whiteSpace=wrap;html=1;arcSize=4;fillColor=#E6F4EA;strokeColor=#34A853;strokeWidth=2;verticalAlign=top;fontSize=15;fontStyle=1;fontColor=#1E7E34;align=center;spacingTop=8;shadow=1;">
+        <mxCell id="clients" parent="1" vertex="1" value="dpp-sdk-clients &lt;span style=&quot;font-size: 12px; font-weight: normal; color: #5A6B85;&quot;&gt;· model-independent transport&lt;/span&gt;" style="rounded=1;whiteSpace=wrap;html=1;arcSize=4;fillColor=#E6F4EA;strokeColor=#34A853;strokeWidth=2;verticalAlign=top;fontSize=15;fontStyle=1;fontColor=#1E7E34;align=center;spacingTop=8;shadow=1;">
           <mxGeometry as="geometry" x="653" y="78" width="437" height="344" />
         </mxCell>
         <mxCell id="rp" parent="1" vertex="1" value="&lt;b&gt;dpp-repo-payloads&lt;/b&gt;&lt;br&gt;Repository HTTP contracts&lt;br&gt;Requests and result envelopes" style="rounded=1;whiteSpace=wrap;html=1;arcSize=8;fillColor=#F1FAF3;strokeColor=#34A853;strokeWidth=1.5;verticalAlign=middle;align=center;spacingTop=0;fontSize=12;fontColor=#1A2B45;shadow=1;">
@@ -55,8 +55,11 @@
         <mxCell id="gc" parent="1" vertex="1" value="&lt;b&gt;dpp-registry-client&lt;/b&gt;&lt;br&gt;Generic HTTP registration&lt;br&gt;Metadata API" style="rounded=1;whiteSpace=wrap;html=1;arcSize=8;fillColor=#FFFFFF;strokeColor=#34A853;strokeWidth=1.5;verticalAlign=middle;align=center;spacingTop=0;fontSize=12;fontColor=#1A2B45;shadow=1;">
           <mxGeometry as="geometry" x="878" y="329" width="194" height="71" />
         </mxCell>
-        <mxCell id="client-subtext" parent="1" vertex="1" value="Model-independent transport" style="text;html=1;strokeColor=none;fillColor=none;align=center;verticalAlign=middle;whiteSpace=wrap;fontSize=13;fontColor=#5A6B85;">
-          <mxGeometry as="geometry" x="697" y="242" width="350" height="24" />
+        <mxCell id="ap" parent="1" vertex="1" value="&lt;b&gt;dpp-api-payloads&lt;/b&gt;&lt;br&gt;Shared envelope and status codes" style="rounded=1;whiteSpace=wrap;html=1;arcSize=8;fillColor=#F1FAF3;strokeColor=#34A853;strokeWidth=1.5;verticalAlign=middle;align=center;spacingTop=0;fontSize=11;fontColor=#1A2B45;shadow=1;">
+          <mxGeometry as="geometry" x="782" y="214" width="180" height="40" />
+        </mxCell>
+        <mxCell id="ac" parent="1" vertex="1" value="&lt;b&gt;dpp-api-client-common&lt;/b&gt;&lt;br&gt;Client exceptions and HTTP support" style="rounded=1;whiteSpace=wrap;html=1;arcSize=8;fillColor=#FFFFFF;strokeColor=#34A853;strokeWidth=1.5;verticalAlign=middle;align=center;spacingTop=0;fontSize=11;fontColor=#1A2B45;shadow=1;">
+          <mxGeometry as="geometry" x="782" y="273" width="180" height="40" />
         </mxCell>
         <mxCell id="applications" parent="1" vertex="1" value="Runnable reference services" style="rounded=1;whiteSpace=wrap;html=1;arcSize=4;fillColor=#F4ECFC;strokeColor=#A142F4;strokeWidth=2;verticalAlign=top;fontSize=15;fontStyle=1;fontColor=#7B1FA2;align=center;spacingTop=8;shadow=1;">
           <mxGeometry as="geometry" x="18" y="453" width="1072" height="148" />
@@ -110,6 +113,21 @@
           <mxGeometry as="geometry" relative="1" />
         </mxCell>
         <mxCell id="gc-gp" parent="1" edge="1" source="gc" target="gp" style="edgeStyle=orthogonalEdgeStyle;rounded=1;html=1;endArrow=block;endFill=1;strokeWidth=1.5;strokeColor=#34A853;exitX=0.5;exitY=0;entryX=0.5;entryY=1;" value="">
+          <mxGeometry as="geometry" relative="1" />
+        </mxCell>
+        <mxCell id="rp-ap" parent="1" edge="1" source="rp" target="ap" style="edgeStyle=orthogonalEdgeStyle;rounded=1;html=1;endArrow=block;endFill=1;strokeWidth=1.5;strokeColor=#34A853;exitX=0.9;exitY=1;entryX=0.36;entryY=0;" value="">
+          <mxGeometry as="geometry" relative="1" />
+        </mxCell>
+        <mxCell id="gp-ap" parent="1" edge="1" source="gp" target="ap" style="edgeStyle=orthogonalEdgeStyle;rounded=1;html=1;endArrow=block;endFill=1;strokeWidth=1.5;strokeColor=#34A853;exitX=0.1;exitY=1;entryX=0.64;entryY=0;" value="">
+          <mxGeometry as="geometry" relative="1" />
+        </mxCell>
+        <mxCell id="ac-ap" parent="1" edge="1" source="ac" target="ap" style="edgeStyle=orthogonalEdgeStyle;rounded=1;html=1;endArrow=block;endFill=1;strokeWidth=1.5;strokeColor=#34A853;exitX=0.5;exitY=0;entryX=0.5;entryY=1;" value="">
+          <mxGeometry as="geometry" relative="1" />
+        </mxCell>
+        <mxCell id="rc-ac" parent="1" edge="1" source="rc" target="ac" style="edgeStyle=orthogonalEdgeStyle;rounded=1;html=1;endArrow=block;endFill=1;strokeWidth=1.5;strokeColor=#34A853;exitX=0.9;exitY=0;entryX=0.36;entryY=1;" value="">
+          <mxGeometry as="geometry" relative="1" />
+        </mxCell>
+        <mxCell id="gc-ac" parent="1" edge="1" source="gc" target="ac" style="edgeStyle=orthogonalEdgeStyle;rounded=1;html=1;endArrow=block;endFill=1;strokeWidth=1.5;strokeColor=#34A853;exitX=0.1;exitY=0;entryX=0.64;entryY=1;" value="">
           <mxGeometry as="geometry" relative="1" />
         </mxCell>
         <mxCell id="rc-http" parent="1" edge="1" source="rc" target="repository" style="edgeStyle=orthogonalEdgeStyle;rounded=1;html=1;endArrow=block;endFill=1;strokeWidth=1.5;strokeColor=#60708B;dashed=1;dashPattern=6 4;exitX=0.5;exitY=1;entryX=0.878;entryY=0;" value="">
