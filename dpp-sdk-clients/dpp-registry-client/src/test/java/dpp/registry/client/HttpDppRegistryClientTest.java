@@ -35,12 +35,12 @@ class HttpDppRegistryClientTest {
             });
             DppRegistryClient client = new HttpDppRegistryClient(server.baseUrl());
 
-            assertEquals("dpp-1", client.readDppList().getPayload().get(0).asText());
+            assertEquals(java.util.List.of("dpp-1"), client.readDppList());
         }
     }
 
     @Test
-    void registryLookupsUseEncodedInternalRoutesAndGenericResponses() throws IOException {
+    void registryLookupsUseEncodedInternalRoutesAndTypedRecords() throws IOException {
         try (TestServer server = TestServer.start()) {
             server.httpServer().createContext("/internal/dpps/", exchange -> {
                 assertEquals("GET", exchange.getRequestMethod());
@@ -56,10 +56,22 @@ class HttpDppRegistryClientTest {
             });
             DppRegistryClient client = new HttpDppRegistryClient(server.baseUrl());
 
-            assertEquals("registry/1", client.readDppByRegistryId("registry/1").getPayload()
-                    .path("registryIdentifier").asText());
-            assertEquals("dpp/1", client.readDppByDppId("dpp/1").getPayload()
-                    .path("dppIdentifier").asText());
+            assertEquals("registry/1", client.readDppByRegistryId("registry/1").orElseThrow().registryIdentifier());
+            assertEquals("dpp/1", client.readDppByDppId("dpp/1").orElseThrow().dppIdentifier());
+        }
+    }
+
+    @Test
+    void registryLookupReturnsEmptyOnNotFound() throws IOException {
+        try (TestServer server = TestServer.start()) {
+            server.httpServer().createContext("/internal/dpps/", exchange -> respond(exchange, 404,
+                    exchange.getRequestURI().getPath().contains("by-dpp-id")
+                            ? "{\"statusCode\":\"ClientErrorResourceNotFound\",\"message\":[]}"
+                            : "not found"));
+            DppRegistryClient client = new HttpDppRegistryClient(server.baseUrl());
+
+            assertTrue(client.readDppByDppId("missing").isEmpty());
+            assertTrue(client.readDppByRegistryId("missing").isEmpty());
         }
     }
 

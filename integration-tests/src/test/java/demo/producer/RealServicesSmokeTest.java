@@ -90,10 +90,6 @@ class RealServicesSmokeTest {
 
         HttpDppRepoClient repoClient = new HttpDppRepoClient(repoUrl);
         DppRegistryClient registryClient = new HttpDppRegistryClient(registryUrl);
-        MockRegistryLookupClient mockRegistryLookupClient = new MockRegistryLookupClient(
-                registryUrl,
-                new com.fasterxml.jackson.databind.ObjectMapper().findAndRegisterModules()
-        );
 
         Dpp4Fun dpp = factory.withFreshDppId(factory.createValidBedDpp());
         String dppId = DemoDppFactory.idOf(dpp);
@@ -135,20 +131,20 @@ class RealServicesSmokeTest {
         ).getRegistrationId();
         assertFalse(registryIdentifier.isBlank());
 
-        RegistryRecord registryRecord = mockRegistryLookupClient.readByDppId(dppId).orElseThrow();
+        RegistryRecord registryRecord = registryClient.readDppByDppId(dppId).orElseThrow();
         assertEquals(registryIdentifier, registryRecord.registryIdentifier());
         assertEquals(dppId, registryRecord.dppIdentifier());
         assertEquals(productId, registryRecord.productIdentifier());
         assertEquals("operator-123", registryRecord.operatorIdentifier());
         assertEquals(repoUrl, registryRecord.repoUrl());
-        assertTrue(mockRegistryLookupClient.readByRegistryId(registryIdentifier).isPresent());
+        assertTrue(registryClient.readDppByRegistryId(registryIdentifier).isPresent());
 
         String unreachableEndpoint = "http://127.0.0.1:1/v1";
         String registrationForMissingDpp = registryClient.postNewDppToRegistry(
                 new RegisterDppRequest(productId, "missing-dpp-id", "operator-123", unreachableEndpoint)
         ).getRegistrationId();
         assertFalse(registrationForMissingDpp.isBlank());
-        RegistryRecord missingDppMetadata = mockRegistryLookupClient.readByDppId("missing-dpp-id").orElseThrow();
+        RegistryRecord missingDppMetadata = registryClient.readDppByDppId("missing-dpp-id").orElseThrow();
         assertEquals(unreachableEndpoint, missingDppMetadata.repoUrl());
     }
 
@@ -163,10 +159,7 @@ class RealServicesSmokeTest {
         String repoUrl = "http://localhost:" + localPort(repoContext);
         String registryUrl = "http://localhost:" + localPort(registryContext);
         HttpDppRepoClient repoClient = new HttpDppRepoClient(repoUrl);
-        MockRegistryLookupClient mockRegistryLookupClient = new MockRegistryLookupClient(
-                registryUrl,
-                new com.fasterxml.jackson.databind.ObjectMapper().findAndRegisterModules()
-        );
+        DppRegistryClient registryClient = new HttpDppRegistryClient(registryUrl);
 
         Dpp4Fun dpp = factory.withFreshDppId(factory.createValidBedDpp());
         String dppId = DemoDppFactory.idOf(dpp);
@@ -197,7 +190,7 @@ class RealServicesSmokeTest {
                 () -> repoClient.readDppByProductId(productId)
         );
         assertEquals(404, missingByProductAfterRun.httpStatus());
-        assertTrue(mockRegistryLookupClient.readByDppId(dppId).isEmpty());
+        assertTrue(registryClient.readDppByDppId(dppId).isEmpty());
     }
 
     @Test
