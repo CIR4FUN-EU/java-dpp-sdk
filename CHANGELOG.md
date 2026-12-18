@@ -4,6 +4,45 @@ All notable changes are documented using [Keep a Changelog](https://keepachangel
 
 ## [Unreleased]
 
+### Changed (breaking for client consumers)
+
+The repo and registry libraries no longer carry their own copies of the shared API types.
+Release impact: this breaks source compatibility for every client consumer, so it ships in the
+next minor version (0.x policy). Names, fields and JSON are unchanged unless stated.
+
+- New module `dpp.client:dpp-api-payloads` (package `dpp.api.payloads`) holds `DppApiMessage`,
+  `DppApiResponse`, `DppStatusCode` and `MessageType`. `dpp-repo-payloads` and
+  `dpp-registry-payloads` depend on it.
+- New module `dpp.client:dpp-api-client-common` holds the client exceptions
+  (`dpp.api.client.exception`: `DppClientException`, `DppApiClientException`,
+  `DppHttpClientException`, `DppMappingClientException`, `DppNetworkClientException`) and the
+  internal `HttpSupport`. `dpp-repo-client` and `dpp-registry-client` depend on it.
+- Removed the deprecated registry shims `DppApiResponse.getMessages()`/`setMessages()` and
+  `DppApiClientException.messages()`.
+- `DppRegistryClient.readDppByRegistryId(String)` and `readDppByDppId(String)` return
+  `Optional<RegistryRecord>`, empty when the registry answers HTTP 404, and `readDppList()`
+  returns `List<String>`. All three returned `DppApiResponse<JsonNode>` before.
+- The Repository demo service's Java package moved from `demo.repo` to `dpp.repository`
+  (main class `dpp.repository.DemoRepoApplication`). The HTTP API is unchanged.
+
+**Migration.** Maven coordinates of the clients stay the same; the new modules arrive
+transitively. Rewrite imports:
+
+| Old | New |
+| --- | --- |
+| `dpp.repo.payloads.{DppApiMessage,DppApiResponse,DppStatusCode,MessageType}` | `dpp.api.payloads.*` |
+| `dpp.registry.payloads.{DppApiMessage,DppApiResponse,DppStatusCode,MessageType}` | `dpp.api.payloads.*` |
+| `dpp.repo.client.exception.*` | `dpp.api.client.exception.*` |
+| `dpp.registry.client.exception.*` | `dpp.api.client.exception.*` |
+| `response.getMessages()` / `setMessages(..)` | `getMessage()` / `setMessage(..)` |
+| `exception.messages()` | `exception.message()` |
+| `registryClient.readDppByDppId(id).getPayload()` | `registryClient.readDppByDppId(id)` → `Optional<RegistryRecord>` |
+| `registryClient.readDppList().getPayload()` | `registryClient.readDppList()` → `List<String>` |
+
+Code that caught both `dpp.repo.client.exception.DppClientException` and its registry twin now
+catches one type. Other repo and registry types (`DppRepresentation`, `RegisterDppRequest`,
+`RegistryRecord`, the clients) keep their packages.
+
 ### Added
 
 - `./mvnw verify` (and any build reaching `validate` from the root) now runs a gitleaks secret
@@ -47,7 +86,7 @@ All notable changes are documented using [Keep a Changelog](https://keepachangel
 
 - `dpp.registry.payloads.RegistryRecord` in `dpp-registry-payloads`: one registry entry (registry,
   DPP, product and operator identifiers, repository URL, timestamps), as returned by the registry
-  lookup endpoints. Integration tests now deserialize lookups into it instead of a test-only copy.
+  lookup endpoints and by `DppRegistryClient`'s typed lookups.
 - Build guardrails: `-Xlint` with `failOnWarning`, enforcer rules for dependency convergence
   and framework-independent SDK libraries, consumer-fixture contract tests inside `verify`,
   ArchUnit layering rules for both demo services, a CI build gate for branches and pull

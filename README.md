@@ -121,5 +121,6 @@ The [changelog](CHANGELOG.md) lists what each release changed.
 | PostgreSQL persistence | `dpp.postgres:dpp-postgres-core`, `dpp.postgres:dpp4fun-postgres` |
 | Repository client | `dpp.client:dpp-repo-client`, `dpp.client:dpp-repo-payloads` |
 | Registry client | `dpp.client:dpp-registry-client`, `dpp.client:dpp-registry-payloads` |
+| Shared by both clients (transitive) | `dpp.client:dpp-api-payloads`, `dpp.client:dpp-api-client-common` |
 
 The module READMEs show which to pick and give usage examples. `./mvnw clean install` resolves them from this checkout.

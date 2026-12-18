@@ -10,12 +10,14 @@ flowchart TB
         A1["Application<br/>optional model, validation and codec"] -->|"JsonNode"| R["dpp-repo-client"]
         R <-->|"HTTP JSON"| REPO["External repository API"]
         R -. "Maven dependency" .-> RP["dpp-repo-payloads"]
+        R -. "Maven dependency" .-> CC1["dpp-api-client-common"]
     end
     subgraph REGISTRY["Registry metadata flow"]
         direction LR
         A2["Application<br/>registration metadata"] -->|"RegisterDppRequest"| RC["dpp-registry-client"]
         RC <-->|"HTTP JSON"| REG["External registry API"]
         RC -. "Maven dependency" .-> GP["dpp-registry-payloads"]
+        RC -. "Maven dependency" .-> CC2["dpp-api-client-common"]
     end
     A1 ~~~ A2
 ```
@@ -37,9 +39,11 @@ The application may validate and encode a core or DPP4Fun passport before passin
 ```
 
 The [root README](../README.md#consumer-maven-artifacts) gives the current version. Each client brings its payload artifact transitively; depend on `dpp-repo-payloads` or `dpp-registry-payloads` directly only for DTOs without the HTTP clients.
+
+Both clients share `dpp-api-client-common` (`dpp.api.client.exception` and the internal `HttpSupport`), and both payload modules share `dpp-api-payloads` (`dpp.api.payloads`: `DppApiResponse`, `DppApiMessage`, `DppStatusCode`, `MessageType`). They arrive transitively.
 ## Payload DTOs without HTTP
 
-The two `*-payloads` modules expose the request/response contracts independently of the HTTP clients. Use these only when another framework owns the transport. They contain no concrete domain model, validator or persistence code.
+The `*-payloads` modules, including the shared `dpp-api-payloads` envelope, expose the request/response contracts independently of the HTTP clients. Use these only when another framework owns the transport. They contain no concrete domain model, validator or persistence code.
 ## Prepare JSON before repository calls
 
 Use the datamodel/profile validator and codec before calling the HTTP client.
@@ -172,7 +176,7 @@ EN 18222 permits DPP payloads and create/registration identifiers to be absent o
 import com.fasterxml.jackson.databind.JsonNode;
 import dppsdk.core.model.DigitalProductPassport;
 import dppsdk.core.transport.json.DppJsonCodec;
-import dpp.repo.payloads.DppApiResponse;
+import dpp.api.payloads.DppApiResponse;
 import dpp.repo.payloads.DppRepresentation;
 
 DppApiResponse<JsonNode> compressed = repoClient.readDppById(dpp.getDigitalProductPassportId());
@@ -220,7 +224,7 @@ RFC 9535 JSONPath:
 It does not implement wildcards, descendants, unions, slices, filters, functions, or negative indexes. The endpoint returns HTTP 400 for malformed paths, HTTP 404 when a supported path selects no node, and HTTP 501 for a valid JSONPath feature outside that subset. Replacing the root is also a 400. The client parses structured API errors and otherwise preserves non-2xx responses as `DppHttpClientException`; it does not pre-evaluate paths.
 ## Registry registration
 
-`DppRegistryClient` also provides `readDppList()`, `readDppByRegistryId(String)`, and `readDppByDppId(String)` for the metadata-only mock-registry routes `GET /internal/dpps`, `GET /internal/dpps/{registryId}`, and `GET /internal/dpps/by-dpp-id/{dppId}`. Each returns `DppApiResponse<JsonNode>`.
+`DppRegistryClient` also provides `readDppList()`, `readDppByRegistryId(String)`, and `readDppByDppId(String)` for the metadata-only mock-registry routes `GET /internal/dpps`, `GET /internal/dpps/{registryId}`, and `GET /internal/dpps/by-dpp-id/{dppId}`. `readDppList()` returns the registered DPP IDs as `List<String>`; the two lookups return `Optional<RegistryRecord>`, empty when the registry answers 404.
 
 `postNewDppToRegistry(RegisterDppRequest)` calls `POST /v1/registerDPP` and returns `RegisterDppResponse`.
 `RegisterDppResponse` exposes the returned status code, optional `registrationId`,
@@ -248,9 +252,9 @@ and stores the endpoint as metadata; it does not resolve or contact it during
 registration.
 ## Exception handling
 
-Repository and registry clients have separate exception packages, even where
-the simple class names are identical. Catch the `DppClientException` base class
-from the client family being called, or catch a specific subtype:
+Repository and registry clients share one exception package,
+`dpp.api.client.exception`. Catch the `DppClientException` base class, or catch
+a specific subtype:
 
 - `DppApiClientException` for a structured API error, including non-2xx responses (exposes HTTP status, DPP status, messages, and raw body)
 - `DppHttpClientException` for a non-2xx response that is not a structured API error (exposes HTTP status, raw body, and parsing cause)
@@ -260,7 +264,7 @@ from the client family being called, or catch a specific subtype:
 ```java
 try {
     repoClient.createDpp(preparedJson);
-} catch (dpp.repo.client.exception.DppClientException exception) {
+} catch (dpp.api.client.exception.DppClientException exception) {
     System.err.println(exception.getMessage());
 }
 ```
@@ -288,9 +292,9 @@ Registry endpoints currently have no bearer-authentication contract.
 | `readDataElement(String, String)`; `readDataElement(String, String, DppRepresentation)` | `GET /v1/dpps/{dppId}/elements/{elementIdPath}`; COMPRESSED by default | `DppApiResponse<JsonNode>` |
 | `updateDataElement(String, String, JsonNode)`; `updateDataElement(String, String, JsonNode, DppRepresentation)` | `PATCH /v1/dpps/{dppId}/elements/{elementIdPath}`; DataElement JSON body; COMPRESSED by default | `DppApiResponse<JsonNode>` |
 | `postNewDppToRegistry(RegisterDppRequest)` | `POST /v1/registerDPP`; metadata JSON body | `RegisterDppResponse` |
-| `readDppList()` (Registry client) | `GET /internal/dpps` | `DppApiResponse<JsonNode>` (registered DPP IDs) |
-| `readDppByRegistryId(String)` | `GET /internal/dpps/{registryId}` | `DppApiResponse<JsonNode>` (metadata only) |
-| `readDppByDppId(String)` | `GET /internal/dpps/by-dpp-id/{dppId}` | `DppApiResponse<JsonNode>` (metadata only) |
+| `readDppList()` (Registry client) | `GET /internal/dpps` | `List<String>` (registered DPP IDs) |
+| `readDppByRegistryId(String)` | `GET /internal/dpps/{registryId}` | `Optional<RegistryRecord>` (metadata only; empty on 404) |
+| `readDppByDppId(String)` | `GET /internal/dpps/by-dpp-id/{dppId}` | `Optional<RegistryRecord>` (metadata only; empty on 404) |
 
 COMPRESSED is the default representation; the clients omit the representation query for it and send
 `representation=full` only for FULL. Dynamic path values are encoded as individual path segments.
