@@ -12,7 +12,7 @@ import demo.registry.config.*;
 import demo.registry.bootstrap.*;
 import demo.registry.error.*;
 
-import dpp.registry.payloads.DppStatusCode;
+import dpp.api.payloads.DppStatusCode;
 import java.io.IOException;
 import java.io.InputStream;
 import java.nio.charset.StandardCharsets;

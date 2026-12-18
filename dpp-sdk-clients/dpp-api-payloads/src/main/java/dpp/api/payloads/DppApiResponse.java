@@ -1,4 +1,4 @@
-package dpp.repo.payloads;
+package dpp.api.payloads;
 
 import com.fasterxml.jackson.annotation.JsonAlias;
 import com.fasterxml.jackson.annotation.JsonProperty;
@@ -6,7 +6,7 @@ import java.util.List;
 import java.util.Objects;
 
 /**
- * Standard response envelope used by repository endpoints.
+ * Standard response envelope used by repository and registry endpoints.
  *
  * @param <T> payload type carried by the wrapper
  */

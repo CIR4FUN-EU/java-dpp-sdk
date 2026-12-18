@@ -14,7 +14,7 @@ import dpp.repository.DemoRepoApplication;
 import dpp.registry.client.HttpDppRegistryClient;
 import dpp.registry.payloads.RegisterDppRequest;
 import dpp.repo.client.HttpDppRepoClient;
-import dpp.repo.client.exception.DppApiClientException;
+import dpp.api.client.exception.DppApiClientException;
 import dpp.repo.payloads.DppRepresentation;
 import dppsdk.dpp4fun.model.Dpp4Fun;
 import dppsdk.dpp4fun.transport.Dpp4FunJsonCodec;
@@ -124,8 +124,8 @@ class RealServicesSmokeTest {
                 () -> repoClient.readDataElement(dppId, "$.elements[3].elements[99]")
         );
         assertEquals(404, noMatch.httpStatus());
-        dpp.repo.client.exception.DppHttpClientException unsupportedWildcard = assertThrows(
-                dpp.repo.client.exception.DppHttpClientException.class,
+        dpp.api.client.exception.DppHttpClientException unsupportedWildcard = assertThrows(
+                dpp.api.client.exception.DppHttpClientException.class,
                 () -> repoClient.readDataElement(dppId, "$.elements[4].elements[0].value[*]")
         );
         assertEquals(501, unsupportedWildcard.statusCode());

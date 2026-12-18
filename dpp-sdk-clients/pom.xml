@@ -21,6 +21,8 @@
     </licenses>
 
     <modules>
+        <module>dpp-api-payloads</module>
+        <module>dpp-api-client-common</module>
         <module>dpp-repo-payloads</module>
         <module>dpp-repo-client</module>
         <module>dpp-registry-payloads</module>

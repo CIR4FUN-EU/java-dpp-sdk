@@ -1,5 +1,8 @@
 package dpp.repo.payloads;
 
+import dpp.api.payloads.DppApiMessage;
+import dpp.api.payloads.DppStatusCode;
+
 import com.fasterxml.jackson.annotation.JsonIgnore;
 import java.util.List;
 

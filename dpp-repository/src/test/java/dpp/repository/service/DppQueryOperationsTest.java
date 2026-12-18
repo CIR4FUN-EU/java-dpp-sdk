@@ -21,7 +21,7 @@ import dpp.repository.testsupport.DemoDppFactory;
 import dpp.repository.profile.RepositoryProfiles;
 import dpp.repository.profile.RepositoryProfilesTestFactory;
 import dpp.repo.payloads.DppRepresentation;
-import dpp.repo.payloads.DppStatusCode;
+import dpp.api.payloads.DppStatusCode;
 import dpp.repo.payloads.ReadDppIdsRequest;
 import dpp.repo.payloads.ReadDppIdsResponse;
 import dppsdk.core.model.DigitalProductPassport;

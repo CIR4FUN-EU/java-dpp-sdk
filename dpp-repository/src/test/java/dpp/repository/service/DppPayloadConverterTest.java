@@ -18,7 +18,7 @@ import dpp.repository.testsupport.DemoDppFactory;
 import dpp.repository.profile.RepositoryProfiles;
 import dpp.repository.profile.RepositoryProfilesTestFactory;
 import dpp.repo.payloads.DppRepresentation;
-import dpp.repo.payloads.DppStatusCode;
+import dpp.api.payloads.DppStatusCode;
 import dppsdk.core.transport.json.DppJsonCodec;
 import org.junit.jupiter.api.Test;
 

@@ -16,7 +16,7 @@ import dpp.repository.error.*;
 import com.fasterxml.jackson.databind.JsonNode;
 import com.fasterxml.jackson.databind.ObjectMapper;
 import dpp.repo.payloads.DppRepresentation;
-import dpp.repo.payloads.DppStatusCode;
+import dpp.api.payloads.DppStatusCode;
 import dpp.repository.profile.RepositoryProfiles;
 import dppsdk.core.model.DataElement;
 import dppsdk.auth.FieldAccess;

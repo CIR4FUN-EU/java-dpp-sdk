@@ -1,4 +1,4 @@
-package dpp.repo.client.internal;
+package dpp.api.client.internal;
 
 import com.fasterxml.jackson.core.JsonProcessingException;
 import com.fasterxml.jackson.databind.DeserializationFeature;
@@ -6,13 +6,13 @@ import com.fasterxml.jackson.databind.JsonNode;
 import com.fasterxml.jackson.databind.ObjectMapper;
 import com.fasterxml.jackson.databind.SerializationFeature;
 import com.fasterxml.jackson.datatype.jsr310.JavaTimeModule;
-import dpp.repo.client.exception.DppApiClientException;
-import dpp.repo.client.exception.DppHttpClientException;
-import dpp.repo.client.exception.DppMappingClientException;
-import dpp.repo.client.exception.DppNetworkClientException;
-import dpp.repo.payloads.DppApiMessage;
-import dpp.repo.payloads.DppApiResponse;
-import dpp.repo.payloads.DppStatusCode;
+import dpp.api.client.exception.DppApiClientException;
+import dpp.api.client.exception.DppHttpClientException;
+import dpp.api.client.exception.DppMappingClientException;
+import dpp.api.client.exception.DppNetworkClientException;
+import dpp.api.payloads.DppApiMessage;
+import dpp.api.payloads.DppApiResponse;
+import dpp.api.payloads.DppStatusCode;
 
 import java.io.IOException;
 import java.net.URI;
@@ -27,7 +27,7 @@ import java.util.Objects;
 import java.util.Optional;
 
 /**
- * Repository transport and JSON helpers.
+ * DPP API transport and JSON helpers.
  */
 public final class HttpSupport {
     public static final Duration DEFAULT_CONNECT_TIMEOUT = Duration.ofSeconds(5);

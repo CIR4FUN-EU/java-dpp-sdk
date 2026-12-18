@@ -1,7 +1,7 @@
-package dpp.registry.client.exception;
+package dpp.api.client.exception;
 
 /**
- * Base runtime exception for registry client failures.
+ * Base runtime exception for DPP API client failures.
  */
 public class DppClientException extends RuntimeException {
     public DppClientException(String message) {

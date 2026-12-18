@@ -13,10 +13,10 @@ import dpp.repository.config.*;
 import dpp.repository.bootstrap.*;
 import dpp.repository.error.*;
 
-import dpp.repo.payloads.DppApiMessage;
-import dpp.repo.payloads.DppApiResponse;
-import dpp.repo.payloads.DppStatusCode;
-import dpp.repo.payloads.MessageType;
+import dpp.api.payloads.DppApiMessage;
+import dpp.api.payloads.DppApiResponse;
+import dpp.api.payloads.DppStatusCode;
+import dpp.api.payloads.MessageType;
 import java.time.Instant;
 import java.util.List;
 import org.springframework.http.HttpStatus;

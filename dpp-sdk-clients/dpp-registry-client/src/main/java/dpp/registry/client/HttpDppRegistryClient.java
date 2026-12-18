@@ -2,9 +2,9 @@ package dpp.registry.client;
 
 import com.fasterxml.jackson.databind.JsonNode;
 import com.fasterxml.jackson.databind.ObjectMapper;
-import dpp.registry.client.exception.DppMappingClientException;
-import dpp.registry.client.internal.HttpSupport;
-import dpp.registry.payloads.DppApiResponse;
+import dpp.api.client.exception.DppMappingClientException;
+import dpp.api.client.internal.HttpSupport;
+import dpp.api.payloads.DppApiResponse;
 import dpp.registry.payloads.RegisterDppRequest;
 import dpp.registry.payloads.RegisterDppResponse;
 

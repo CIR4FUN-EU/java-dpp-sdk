@@ -3,7 +3,7 @@ package dpp.repo.client;
 import com.fasterxml.jackson.databind.ObjectMapper;
 import com.sun.net.httpserver.HttpExchange;
 import com.sun.net.httpserver.HttpServer;
-import dpp.repo.client.internal.HttpSupport;
+import dpp.api.client.internal.HttpSupport;
 
 import java.io.IOException;
 import java.io.UncheckedIOException;

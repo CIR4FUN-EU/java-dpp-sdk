@@ -1,4 +1,4 @@
-package dpp.registry.payloads;
+package dpp.api.payloads;
 
 import com.fasterxml.jackson.annotation.JsonCreator;
 import com.fasterxml.jackson.annotation.JsonProperty;
@@ -6,7 +6,7 @@ import java.time.Instant;
 import java.util.Objects;
 
 /**
- * One entry from the registry Result {@code message} array.
+ * One entry from the DPP API Result {@code message} array.
  */
 public class DppApiMessage {
     private MessageType messageType;

@@ -13,8 +13,8 @@ import dpp.repository.config.*;
 import dpp.repository.bootstrap.*;
 import dpp.repository.error.*;
 
-import dpp.repo.payloads.DppApiResponse;
-import dpp.repo.payloads.DppStatusCode;
+import dpp.api.payloads.DppApiResponse;
+import dpp.api.payloads.DppStatusCode;
 import dppsdk.core.mapper.MappingException;
 import dppsdk.core.transport.json.DppJsonException;
 import dppsdk.core.validation.ValidationException;

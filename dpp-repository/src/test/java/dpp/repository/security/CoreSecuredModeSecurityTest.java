@@ -30,7 +30,7 @@ import org.springframework.test.web.servlet.MockMvc;
 
 import com.fasterxml.jackson.databind.ObjectMapper;
 
-import dpp.repo.payloads.DppStatusCode;
+import dpp.api.payloads.DppStatusCode;
 import dpp.repo.payloads.DppRepresentation;
 import dppsdk.auth.SemanticProfileContext;
 import dppsdk.core.model.DataElement;

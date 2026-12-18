@@ -1,12 +1,12 @@
-package dpp.repo.client.exception;
+package dpp.api.client.exception;
 
-import dpp.repo.payloads.DppApiMessage;
-import dpp.repo.payloads.DppStatusCode;
+import dpp.api.payloads.DppApiMessage;
+import dpp.api.payloads.DppStatusCode;
 
 import java.util.List;
 
 /**
- * Thrown when an HTTP response contains a structured repository API error.
+ * Thrown when an HTTP response contains a structured DPP API error.
  */
 public class DppApiClientException extends DppClientException {
     private final int httpStatus;

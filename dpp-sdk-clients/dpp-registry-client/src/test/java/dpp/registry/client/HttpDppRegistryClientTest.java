@@ -2,9 +2,9 @@ package dpp.registry.client;
 
 import com.sun.net.httpserver.HttpExchange;
 import com.sun.net.httpserver.HttpServer;
-import dpp.registry.client.exception.DppApiClientException;
-import dpp.registry.client.exception.DppMappingClientException;
-import dpp.registry.payloads.DppStatusCode;
+import dpp.api.client.exception.DppApiClientException;
+import dpp.api.client.exception.DppMappingClientException;
+import dpp.api.payloads.DppStatusCode;
 import dpp.registry.payloads.RegisterDppRequest;
 import dpp.registry.payloads.RegisterDppResponse;
 import org.junit.jupiter.api.Test;
@@ -185,7 +185,7 @@ class HttpDppRegistryClientTest {
 
             assertEquals(DppStatusCode.ClientResourceConflict, ex.statusCode());
             assertEquals(409, ex.httpStatus());
-            assertEquals("duplicate", ex.messages().get(0).getText());
+            assertEquals("duplicate", ex.message().get(0).getText());
             assertTrue(ex.rawResponseBody().contains("duplicate"));
         }
     }

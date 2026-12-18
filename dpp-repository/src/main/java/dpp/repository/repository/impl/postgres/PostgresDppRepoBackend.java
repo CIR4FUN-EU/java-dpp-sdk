@@ -13,7 +13,7 @@ import dpp.repository.config.*;
 import dpp.repository.bootstrap.*;
 import dpp.repository.error.*;
 
-import dpp.repo.payloads.DppStatusCode;
+import dpp.api.payloads.DppStatusCode;
 import dppsdk.core.lifecycle.DppLifecycleEventRecord;
 import dppsdk.core.lifecycle.DppLifecycleEventType;
 import dppsdk.postgres.core.DppPageRequest;

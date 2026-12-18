@@ -15,7 +15,7 @@ import dpp.repository.error.*;
 
 import com.fasterxml.jackson.databind.JsonNode;
 import com.fasterxml.jackson.databind.node.ObjectNode;
-import dpp.repo.payloads.DppStatusCode;
+import dpp.api.payloads.DppStatusCode;
 import org.springframework.stereotype.Service;
 
 /**

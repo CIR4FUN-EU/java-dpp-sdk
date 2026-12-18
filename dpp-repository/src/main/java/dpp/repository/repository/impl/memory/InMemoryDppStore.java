@@ -46,12 +46,12 @@ public class InMemoryDppStore {
 
     synchronized void create(String dppId, String productId, String economicOperatorId, String dppJson, Instant now) {
         if (dppsByDppId.containsKey(dppId)) {
-            throw new RepoApiException(dpp.repo.payloads.DppStatusCode.ClientResourceConflict, "DPP_CONFLICT",
+            throw new RepoApiException(dpp.api.payloads.DppStatusCode.ClientResourceConflict, "DPP_CONFLICT",
                     "A DPP with id " + dppId + " already exists");
         }
         String activeDppId = activeDppIdByProductId.get(productId);
         if (activeDppId != null && !activeDppId.equals(dppId)) {
-            throw new RepoApiException(dpp.repo.payloads.DppStatusCode.ClientResourceConflict, "PRODUCT_CONFLICT",
+            throw new RepoApiException(dpp.api.payloads.DppStatusCode.ClientResourceConflict, "PRODUCT_CONFLICT",
                     "An active DPP already exists for product id " + productId);
         }
 
@@ -219,7 +219,7 @@ public class InMemoryDppStore {
 
     private StoredDppRecord requireActiveRecord(String dppId) {
         return findActiveByDppId(dppId)
-                .orElseThrow(() -> new RepoApiException(dpp.repo.payloads.DppStatusCode.ClientErrorResourceNotFound,
+                .orElseThrow(() -> new RepoApiException(dpp.api.payloads.DppStatusCode.ClientErrorResourceNotFound,
                         "DPP_NOT_FOUND", "No DPP found for id " + dppId));
     }
 
@@ -227,7 +227,7 @@ public class InMemoryDppStore {
         CopyOnWriteArrayList<DppVersionRecord> versions = versionsByDppId.get(dppId);
         long actualVersion = versions == null ? 0 : versions.size();
         if (actualVersion != expectedVersion) {
-            throw new RepoApiException(dpp.repo.payloads.DppStatusCode.ClientResourceConflict,
+            throw new RepoApiException(dpp.api.payloads.DppStatusCode.ClientResourceConflict,
                     "DPP_VERSION_CONFLICT", "The DPP was modified concurrently and the requested change could not be applied");
         }
     }

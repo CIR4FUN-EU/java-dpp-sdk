@@ -11,10 +11,10 @@ import demo.registry.config.*;
 import demo.registry.bootstrap.*;
 import demo.registry.error.*;
 
-import dpp.registry.payloads.DppApiMessage;
-import dpp.registry.payloads.DppApiResponse;
-import dpp.registry.payloads.DppStatusCode;
-import dpp.registry.payloads.MessageType;
+import dpp.api.payloads.DppApiMessage;
+import dpp.api.payloads.DppApiResponse;
+import dpp.api.payloads.DppStatusCode;
+import dpp.api.payloads.MessageType;
 import java.time.Instant;
 import java.util.List;
 import org.springframework.http.HttpStatus;

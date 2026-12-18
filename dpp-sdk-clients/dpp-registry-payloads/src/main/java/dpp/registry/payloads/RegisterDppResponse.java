@@ -1,5 +1,8 @@
 package dpp.registry.payloads;
 
+import dpp.api.payloads.DppApiMessage;
+import dpp.api.payloads.DppStatusCode;
+
 import com.fasterxml.jackson.annotation.JsonAlias;
 import com.fasterxml.jackson.annotation.JsonIgnore;
 import com.fasterxml.jackson.annotation.JsonProperty;

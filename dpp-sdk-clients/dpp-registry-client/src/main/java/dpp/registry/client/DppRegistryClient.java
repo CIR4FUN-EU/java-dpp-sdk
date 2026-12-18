@@ -3,7 +3,7 @@ package dpp.registry.client;
 import dpp.registry.payloads.RegisterDppRequest;
 import dpp.registry.payloads.RegisterDppResponse;
 import com.fasterxml.jackson.databind.JsonNode;
-import dpp.registry.payloads.DppApiResponse;
+import dpp.api.payloads.DppApiResponse;
 
 /**
  * Public client interface for registry registration.

@@ -17,7 +17,7 @@ import com.fasterxml.jackson.databind.JsonNode;
 import com.fasterxml.jackson.databind.node.ObjectNode;
 import dpp.repo.payloads.CreateDppResponse;
 import dpp.repo.payloads.DppRepresentation;
-import dpp.repo.payloads.DppStatusCode;
+import dpp.api.payloads.DppStatusCode;
 import dppsdk.auth.AccessDeniedException;
 import dppsdk.auth.FieldAccess;
 import dppsdk.core.model.DigitalProductPassport;

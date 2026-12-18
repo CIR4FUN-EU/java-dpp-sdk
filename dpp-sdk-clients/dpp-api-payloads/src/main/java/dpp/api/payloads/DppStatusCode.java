@@ -1,9 +1,9 @@
-package dpp.repo.payloads;
+package dpp.api.payloads;
 
 import com.fasterxml.jackson.annotation.JsonCreator;
 
 /**
- * Application-level status values for the repository API wrapper {@code statusCode} field.
+ * Application-level status values for the DPP API wrapper {@code statusCode} field.
  */
 public enum DppStatusCode {
     Success,

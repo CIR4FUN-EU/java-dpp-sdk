@@ -14,7 +14,7 @@ import dpp.repository.config.*;
 import dpp.repository.bootstrap.*;
 import dpp.repository.error.*;
 
-import dpp.repo.payloads.DppStatusCode;
+import dpp.api.payloads.DppStatusCode;
 import dppsdk.core.model.DigitalProductPassport;
 import dppsdk.postgres.core.PostgresDppNotFoundException;
 import dppsdk.postgres.core.PostgresDppOperationContext;

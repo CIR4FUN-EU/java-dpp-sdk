@@ -9,7 +9,7 @@ import dpp.registry.client.HttpDppRegistryClient;
 import dpp.registry.payloads.RegisterDppRequest;
 import dpp.repo.client.HttpDppRepoClient;
 import dpp.repo.payloads.DppRepresentation;
-import dpp.repo.payloads.DppApiResponse;
+import dpp.api.payloads.DppApiResponse;
 import dppsdk.dpp4fun.model.Dpp4Fun;
 import dppsdk.dpp4fun.transport.Dpp4FunJsonCodec;
 import dppsdk.dpp4fun.validation.Dpp4FunValidationService;
@@ -163,7 +163,7 @@ class HttpServiceDemoRunner {
         ConsoleSupport.step("HTTP error from missing repo object");
         try {
             repoClient.readDppById("missing-dpp-id");
-        } catch (dpp.repo.client.exception.DppClientException exception) {
+        } catch (dpp.api.client.exception.DppClientException exception) {
             ConsoleSupport.clientError(exception);
         }
 
@@ -171,7 +171,7 @@ class HttpServiceDemoRunner {
         ConsoleSupport.step("Network error from unreachable registry client");
         try {
             new HttpDppRegistryClient("http://localhost:65530").postNewDppToRegistry(registerRequest);
-        } catch (dpp.registry.client.exception.DppClientException exception) {
+        } catch (dpp.api.client.exception.DppClientException exception) {
             ConsoleSupport.clientError(exception);
         }
 
@@ -221,7 +221,7 @@ class HttpServiceDemoRunner {
             String existingDppId = existingDpp.path("digitalProductPassportId").asText();
             System.out.println("dppId      : " + existingDppId);
             ConsoleSupport.deleteResponse(repoClient.deleteDppById(existingDppId));
-        } catch (dpp.repo.client.exception.DppClientException exception) {
+        } catch (dpp.api.client.exception.DppClientException exception) {
             if (!isNotFound(exception)) {
                 throw exception;
             }
@@ -235,12 +235,12 @@ class HttpServiceDemoRunner {
         }
     }
 
-    private boolean isNotFound(dpp.repo.client.exception.DppClientException exception) {
-        if (exception instanceof dpp.repo.client.exception.DppApiClientException apiException) {
+    private boolean isNotFound(dpp.api.client.exception.DppClientException exception) {
+        if (exception instanceof dpp.api.client.exception.DppApiClientException apiException) {
             return apiException.httpStatus() == 404
-                    || apiException.statusCode() == dpp.repo.payloads.DppStatusCode.ClientErrorResourceNotFound;
+                    || apiException.statusCode() == dpp.api.payloads.DppStatusCode.ClientErrorResourceNotFound;
         }
-        return exception instanceof dpp.repo.client.exception.DppHttpClientException httpException
+        return exception instanceof dpp.api.client.exception.DppHttpClientException httpException
                 && httpException.statusCode() == 404;
     }
 

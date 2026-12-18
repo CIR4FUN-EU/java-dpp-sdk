@@ -12,7 +12,7 @@ import demo.registry.config.*;
 import demo.registry.bootstrap.*;
 import demo.registry.error.*;
 
-import dpp.registry.payloads.DppStatusCode;
+import dpp.api.payloads.DppStatusCode;
 import java.time.Instant;
 import java.util.Optional;
 import java.util.List;

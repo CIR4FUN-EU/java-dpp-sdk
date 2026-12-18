@@ -4,7 +4,7 @@ import dpp.repository.error.RepoApiException;
 import dpp.repository.api.response.ApiResponseFactory;
 import dpp.repository.service.DppRepoService;
 import dpp.repo.payloads.DppRepresentation;
-import dpp.repo.payloads.DppStatusCode;
+import dpp.api.payloads.DppStatusCode;
 
 abstract class DppRepoControllerSupport {
     protected static final String API_PREFIX = "/v1";

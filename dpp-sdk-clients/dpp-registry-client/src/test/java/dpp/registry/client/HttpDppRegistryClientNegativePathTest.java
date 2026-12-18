@@ -1,11 +1,13 @@
 package dpp.registry.client;
 
+import dpp.api.payloads.DppStatusCode;
+
 import com.sun.net.httpserver.HttpExchange;
 import com.sun.net.httpserver.HttpServer;
-import dpp.registry.client.exception.DppApiClientException;
-import dpp.registry.client.exception.DppHttpClientException;
-import dpp.registry.client.exception.DppMappingClientException;
-import dpp.registry.client.exception.DppNetworkClientException;
+import dpp.api.client.exception.DppApiClientException;
+import dpp.api.client.exception.DppHttpClientException;
+import dpp.api.client.exception.DppMappingClientException;
+import dpp.api.client.exception.DppNetworkClientException;
 import dpp.registry.payloads.RegisterDppRequest;
 import org.junit.jupiter.api.Test;
 
@@ -61,7 +63,7 @@ class HttpDppRegistryClientNegativePathTest {
             );
 
             assertEquals(502, ex.httpStatus());
-            assertEquals(dpp.registry.payloads.DppStatusCode.ServerErrorBadGateway, ex.statusCode());
+            assertEquals(dpp.api.payloads.DppStatusCode.ServerErrorBadGateway, ex.statusCode());
             assertTrue(ex.rawResponseBody().contains("ServerErrorBadGateway"));
         }
     }

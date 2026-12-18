@@ -1,7 +1,7 @@
-package dpp.registry.client.exception;
+package dpp.api.client.exception;
 
 /**
- * Thrown when a registry endpoint returns a non-2xx HTTP status.
+ * Thrown when an endpoint returns a non-2xx HTTP status.
  */
 public class DppHttpClientException extends DppClientException {
     private final int statusCode;

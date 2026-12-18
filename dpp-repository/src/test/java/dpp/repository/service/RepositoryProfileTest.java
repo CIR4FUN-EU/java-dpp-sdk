@@ -27,7 +27,7 @@ import dppsdk.dpp4fun.semantic.Dpp4FunSemanticProfile;
 import dpp.repo.payloads.DppRepresentation;
 import dppsdk.core.transport.json.DppJsonCodec;
 import dppsdk.core.validation.ValidationException;
-import dpp.repo.payloads.DppStatusCode;
+import dpp.api.payloads.DppStatusCode;
 import dpp.repository.testsupport.DemoDppFactory;
 import dpp.repository.profile.RepositoryProfile;
 import dpp.repository.profile.RepositoryProfiles;
