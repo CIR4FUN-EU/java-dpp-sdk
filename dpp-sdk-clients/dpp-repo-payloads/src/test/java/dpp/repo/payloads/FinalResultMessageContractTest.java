@@ -1,5 +1,10 @@
 package dpp.repo.payloads;
 
+import dpp.api.payloads.DppApiMessage;
+import dpp.api.payloads.DppApiResponse;
+import dpp.api.payloads.DppStatusCode;
+import dpp.api.payloads.MessageType;
+
 import com.fasterxml.jackson.databind.ObjectMapper;
 import org.junit.jupiter.api.Test;
 import java.util.List;

@@ -3,7 +3,7 @@ package dpp.repo.client;
 import com.fasterxml.jackson.databind.JsonNode;
 import dpp.repo.payloads.CreateDppResponse;
 import dpp.repo.payloads.DeleteDppResponse;
-import dpp.repo.payloads.DppApiResponse;
+import dpp.api.payloads.DppApiResponse;
 import dpp.repo.payloads.DppRepresentation;
 import dpp.repo.payloads.ReadDppIdsResponse;
 

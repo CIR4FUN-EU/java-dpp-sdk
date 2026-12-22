@@ -19,6 +19,11 @@
     <dependencies>
         <dependency>
             <groupId>dpp.client</groupId>
+            <artifactId>dpp-api-client-common</artifactId>
+            <version>${project.version}</version>
+        </dependency>
+        <dependency>
+            <groupId>dpp.client</groupId>
             <artifactId>dpp-registry-payloads</artifactId>
             <version>${project.version}</version>
         </dependency>

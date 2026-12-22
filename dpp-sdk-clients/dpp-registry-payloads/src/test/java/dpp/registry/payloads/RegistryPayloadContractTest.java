@@ -1,5 +1,10 @@
 package dpp.registry.payloads;
 
+import dpp.api.payloads.DppApiMessage;
+import dpp.api.payloads.DppApiResponse;
+import dpp.api.payloads.DppStatusCode;
+import dpp.api.payloads.MessageType;
+
 import com.fasterxml.jackson.core.type.TypeReference;
 import com.fasterxml.jackson.databind.JsonNode;
 import com.fasterxml.jackson.databind.ObjectMapper;
@@ -110,11 +115,4 @@ class RegistryPayloadContractTest {
                 DppApiResponse.class).getMessage().isEmpty());
     }
 
-    @Test
-    @SuppressWarnings("deprecation")
-    void legacyMessageSetterPreservesMessageItemInvariant() {
-        DppApiResponse<?> response = new DppApiResponse<>();
-        assertThrows(NullPointerException.class,
-                () -> response.setMessages(java.util.Arrays.asList((DppApiMessage) null)));
-    }
 }

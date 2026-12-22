@@ -1,9 +1,11 @@
 package dpp.repo.client;
 
-import dpp.repo.client.exception.DppApiClientException;
-import dpp.repo.client.exception.DppHttpClientException;
-import dpp.repo.client.exception.DppMappingClientException;
-import dpp.repo.client.exception.DppNetworkClientException;
+import dpp.api.payloads.DppStatusCode;
+
+import dpp.api.client.exception.DppApiClientException;
+import dpp.api.client.exception.DppHttpClientException;
+import dpp.api.client.exception.DppMappingClientException;
+import dpp.api.client.exception.DppNetworkClientException;
 import org.junit.jupiter.api.Test;
 
 import java.util.concurrent.atomic.AtomicInteger;
@@ -48,7 +50,7 @@ class HttpDppRepoClientNegativePathTest {
                     () -> client.createDpp(objectMapper().readTree("{}")));
 
             assertEquals(502, ex.httpStatus());
-            assertEquals(dpp.repo.payloads.DppStatusCode.ServerErrorBadGateway, ex.statusCode());
+            assertEquals(dpp.api.payloads.DppStatusCode.ServerErrorBadGateway, ex.statusCode());
             assertTrue(ex.rawResponseBody().contains("ServerErrorBadGateway"));
         }
     }

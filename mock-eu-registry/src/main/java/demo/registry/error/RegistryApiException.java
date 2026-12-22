@@ -11,7 +11,7 @@ import demo.registry.config.*;
 import demo.registry.bootstrap.*;
 import demo.registry.error.*;
 
-import dpp.registry.payloads.DppStatusCode;
+import dpp.api.payloads.DppStatusCode;
 
 public class RegistryApiException extends RuntimeException {
 

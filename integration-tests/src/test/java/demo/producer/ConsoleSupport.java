@@ -88,10 +88,10 @@ final class ConsoleSupport {
     static void clientError(RuntimeException exception) {
         System.out.println("clientError: " + exception.getClass().getSimpleName());
         System.out.println("message    : " + exception.getMessage());
-        if (exception instanceof dpp.repo.client.exception.DppHttpClientException httpException) {
+        if (exception instanceof dpp.api.client.exception.DppHttpClientException httpException) {
             System.out.println("httpStatus : " + httpException.statusCode());
             System.out.println("body       : " + httpException.responseBody());
-        } else if (exception instanceof dpp.registry.client.exception.DppHttpClientException httpException) {
+        } else if (exception instanceof dpp.api.client.exception.DppHttpClientException httpException) {
             System.out.println("httpStatus : " + httpException.statusCode());
             System.out.println("body       : " + httpException.responseBody());
         }

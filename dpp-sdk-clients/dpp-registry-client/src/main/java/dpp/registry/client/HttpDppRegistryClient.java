@@ -2,15 +2,19 @@ package dpp.registry.client;
 
 import com.fasterxml.jackson.databind.JsonNode;
 import com.fasterxml.jackson.databind.ObjectMapper;
-import dpp.registry.client.exception.DppMappingClientException;
-import dpp.registry.client.internal.HttpSupport;
-import dpp.registry.payloads.DppApiResponse;
+import dpp.api.client.exception.DppApiClientException;
+import dpp.api.client.exception.DppHttpClientException;
+import dpp.api.client.exception.DppMappingClientException;
+import dpp.api.client.internal.HttpSupport;
+import dpp.api.payloads.DppApiResponse;
 import dpp.registry.payloads.RegisterDppRequest;
 import dpp.registry.payloads.RegisterDppResponse;
+import dpp.registry.payloads.RegistryRecord;
 
 import java.net.http.HttpClient;
 import java.net.http.HttpRequest;
 import java.net.http.HttpResponse;
+import java.util.List;
 import java.util.Objects;
 import java.util.Optional;
 
@@ -66,20 +70,35 @@ public class HttpDppRegistryClient implements DppRegistryClient {
     }
 
     @Override
-    public DppApiResponse<JsonNode> readDppByRegistryId(String registryId) {
-        return sendForApiResponse("GET", INTERNAL_DPPS_PATH + "/" + HttpSupport.encodePathSegment(registryId),
-                Optional.empty());
+    public Optional<RegistryRecord> readDppByRegistryId(String registryId) {
+        return readRecord(INTERNAL_DPPS_PATH + "/" + HttpSupport.encodePathSegment(registryId));
     }
 
     @Override
-    public DppApiResponse<JsonNode> readDppList() {
-        return sendForApiResponse("GET", INTERNAL_DPPS_PATH, Optional.empty());
+    public List<String> readDppList() {
+        JsonNode payload = HttpSupport.requirePayload(sendForApiResponse("GET", INTERNAL_DPPS_PATH, Optional.empty()));
+        if (!payload.isArray()) throw HttpSupport.missingRequiredResponseField("payload");
+        return List.of(HttpSupport.deserializeJson(objectMapper, payload, String[].class));
     }
 
     @Override
-    public DppApiResponse<JsonNode> readDppByDppId(String dppId) {
-        return sendForApiResponse("GET", INTERNAL_DPPS_PATH + "/by-dpp-id/"
-                + HttpSupport.encodePathSegment(dppId), Optional.empty());
+    public Optional<RegistryRecord> readDppByDppId(String dppId) {
+        return readRecord(INTERNAL_DPPS_PATH + "/by-dpp-id/" + HttpSupport.encodePathSegment(dppId));
+    }
+
+    private Optional<RegistryRecord> readRecord(String path) {
+        DppApiResponse<JsonNode> response;
+        try {
+            response = sendForApiResponse("GET", path, Optional.empty());
+        } catch (DppApiClientException exception) {
+            if (exception.httpStatus() == 404) return Optional.empty();
+            throw exception;
+        } catch (DppHttpClientException exception) {
+            if (exception.statusCode() == 404) return Optional.empty();
+            throw exception;
+        }
+        JsonNode payload = HttpSupport.requirePayload(response);
+        return Optional.of(HttpSupport.deserializeJson(objectMapper, payload, RegistryRecord.class));
     }
 
     private static void validateRegistrationIdIfPresent(JsonNode payload) {

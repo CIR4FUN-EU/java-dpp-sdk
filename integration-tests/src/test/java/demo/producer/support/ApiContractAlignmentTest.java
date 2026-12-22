@@ -1,33 +1,15 @@
 package demo.producer.support;
 import dpp.registry.payloads.RegistryRecord;
 
-import static org.junit.jupiter.api.Assertions.assertArrayEquals;
 import static org.junit.jupiter.api.Assertions.assertEquals;
 
 import com.fasterxml.jackson.databind.ObjectMapper;
 import java.time.Instant;
-import java.util.stream.Stream;
 import org.junit.jupiter.api.Test;
 
 class ApiContractAlignmentTest {
 
     private final ObjectMapper objectMapper = new ObjectMapper().findAndRegisterModules();
-
-    @Test
-    void repoAndRegistryStatusEnumsStayAligned() {
-        assertArrayEquals(
-                Stream.of(dpp.repo.payloads.DppStatusCode.values()).map(Enum::name).toArray(String[]::new),
-                Stream.of(dpp.registry.payloads.DppStatusCode.values()).map(Enum::name).toArray(String[]::new)
-        );
-    }
-
-    @Test
-    void repoAndRegistryMessageTypesStayAligned() {
-        assertArrayEquals(
-                Stream.of(dpp.repo.payloads.MessageType.values()).map(Enum::name).toArray(String[]::new),
-                Stream.of(dpp.registry.payloads.MessageType.values()).map(Enum::name).toArray(String[]::new)
-        );
-    }
 
     @Test
     void registryRecordPayloadJsonShapeRemainsStable() {

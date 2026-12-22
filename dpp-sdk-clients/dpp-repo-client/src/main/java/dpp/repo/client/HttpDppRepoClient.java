@@ -1,5 +1,7 @@
 package dpp.repo.client;
 
+import dpp.api.payloads.DppStatusCode;
+
 import java.net.http.HttpClient;
 import java.net.http.HttpRequest;
 import java.net.http.HttpResponse;
@@ -12,10 +14,10 @@ import java.util.function.Supplier;
 import com.fasterxml.jackson.databind.JsonNode;
 import com.fasterxml.jackson.databind.ObjectMapper;
 
-import dpp.repo.client.internal.HttpSupport;
+import dpp.api.client.internal.HttpSupport;
 import dpp.repo.payloads.CreateDppResponse;
 import dpp.repo.payloads.DeleteDppResponse;
-import dpp.repo.payloads.DppApiResponse;
+import dpp.api.payloads.DppApiResponse;
 import dpp.repo.payloads.DppRepresentation;
 import dpp.repo.payloads.ReadDppIdsRequest;
 import dpp.repo.payloads.ReadDppIdsResponse;
@@ -218,7 +220,7 @@ public class HttpDppRepoClient implements DppRepoClient {
         HttpSupport.requireSuccess(response, objectMapper);
         if (response.statusCode() == 204) {
             DppApiResponse<JsonNode> noContent = new DppApiResponse<>();
-            noContent.setStatusCode(dpp.repo.payloads.DppStatusCode.SuccessNoContent);
+            noContent.setStatusCode(dpp.api.payloads.DppStatusCode.SuccessNoContent);
             return noContent;
         }
         DppApiResponse<JsonNode> apiResponse = HttpSupport.parseApiResponse(objectMapper, response.body());

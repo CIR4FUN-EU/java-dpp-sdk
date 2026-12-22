@@ -72,36 +72,36 @@
     {
       "name": "[arch] cycle (dpp-repository)",
       "command": "./mvnw -q -B -ntp -pl dpp-repository clean test -Dtest=ArchitectureTest -DfailIfNoTests=false",
-      "file": "dpp-repository/src/main/java/demo/repo/error/ZzProbe.java",
-      "content": "package demo.repo.error;\n\npublic final class ZzProbe {\n    private ZzProbe() {}\n\n    public static Class<?> probe() {\n        return demo.repo.service.DppIdentifierExtractor.class;\n    }\n}\n",
+      "file": "dpp-repository/src/main/java/dpp/repository/error/ZzProbe.java",
+      "content": "package dpp.repository.error;\n\npublic final class ZzProbe {\n    private ZzProbe() {}\n\n    public static Class<?> probe() {\n        return dpp.repository.service.DppIdentifierExtractor.class;\n    }\n}\n",
       "expect": "Cycle detected"
     },
     {
       "name": "[arch] service reaches into a backend impl (dpp-repository)",
       "command": "./mvnw -q -B -ntp -pl dpp-repository clean test -Dtest=ArchitectureTest -DfailIfNoTests=false",
-      "file": "dpp-repository/src/main/java/demo/repo/service/ZzProbe.java",
-      "content": "package demo.repo.service;\n\npublic final class ZzProbe {\n    private ZzProbe() {}\n\n    public static Class<?> probe() {\n        return demo.repo.repository.impl.memory.InMemoryDppRepoBackend.class;\n    }\n}\n",
-      "expect": "a backend is chosen in demo.repo.config"
+      "file": "dpp-repository/src/main/java/dpp/repository/service/ZzProbe.java",
+      "content": "package dpp.repository.service;\n\npublic final class ZzProbe {\n    private ZzProbe() {}\n\n    public static Class<?> probe() {\n        return dpp.repository.repository.impl.memory.InMemoryDppRepoBackend.class;\n    }\n}\n",
+      "expect": "a backend is chosen in dpp.repository.config"
     },
     {
       "name": "[arch] service depends inwards on the web layer (dpp-repository)",
       "command": "./mvnw -q -B -ntp -pl dpp-repository clean test -Dtest=ArchitectureTest -DfailIfNoTests=false",
-      "file": "dpp-repository/src/main/java/demo/repo/service/ZzProbe.java",
-      "content": "package demo.repo.service;\n\npublic final class ZzProbe {\n    private ZzProbe() {}\n\n    public static Class<?> probe() {\n        return demo.repo.api.response.ApiResponseFactory.class;\n    }\n}\n",
+      "file": "dpp-repository/src/main/java/dpp/repository/service/ZzProbe.java",
+      "content": "package dpp.repository.service;\n\npublic final class ZzProbe {\n    private ZzProbe() {}\n\n    public static Class<?> probe() {\n        return dpp.repository.api.response.ApiResponseFactory.class;\n    }\n}\n",
       "expect": "requests flow api -> service -> repository"
     },
     {
       "name": "[arch] field injection (dpp-repository)",
       "command": "./mvnw -q -B -ntp -pl dpp-repository clean test -Dtest=ArchitectureTest -DfailIfNoTests=false",
-      "file": "dpp-repository/src/main/java/demo/repo/service/ZzProbe.java",
-      "content": "package demo.repo.service;\n\nimport org.springframework.beans.factory.annotation.Autowired;\n\npublic class ZzProbe {\n    @Autowired\n    String probe;\n}\n",
+      "file": "dpp-repository/src/main/java/dpp/repository/service/ZzProbe.java",
+      "content": "package dpp.repository.service;\n\nimport org.springframework.beans.factory.annotation.Autowired;\n\npublic class ZzProbe {\n    @Autowired\n    String probe;\n}\n",
       "expect": "use constructor injection"
     },
     {
       "name": "[arch] standard streams (dpp-repository)",
       "command": "./mvnw -q -B -ntp -pl dpp-repository clean test -Dtest=ArchitectureTest -DfailIfNoTests=false",
-      "file": "dpp-repository/src/main/java/demo/repo/service/ZzProbe.java",
-      "content": "package demo.repo.service;\n\npublic final class ZzProbe {\n    private ZzProbe() {}\n\n    public static void probe() {\n        System.out.println(\"probe\");\n    }\n}\n",
+      "file": "dpp-repository/src/main/java/dpp/repository/service/ZzProbe.java",
+      "content": "package dpp.repository.service;\n\npublic final class ZzProbe {\n    private ZzProbe() {}\n\n    public static void probe() {\n        System.out.println(\"probe\");\n    }\n}\n",
       "expect": "log through slf4j"
     },
     {
@@ -142,15 +142,15 @@
     {
       "name": "[arch] web layer reaches the data store (dpp-repository)",
       "command": "./mvnw -q -B -ntp -pl dpp-repository clean test -Dtest=ArchitectureTest -DfailIfNoTests=false",
-      "file": "dpp-repository/src/main/java/demo/repo/api/response/ZzProbe.java",
-      "content": "package demo.repo.api.response;\n\npublic final class ZzProbe {\n    private ZzProbe() {}\n\n    public static Class<?> probe() {\n        return demo.repo.repository.DppRepoBackend.class;\n    }\n}\n",
+      "file": "dpp-repository/src/main/java/dpp/repository/api/response/ZzProbe.java",
+      "content": "package dpp.repository.api.response;\n\npublic final class ZzProbe {\n    private ZzProbe() {}\n\n    public static Class<?> probe() {\n        return dpp.repository.repository.DppRepoBackend.class;\n    }\n}\n",
       "expect": "a controller calls DppRepoService, never the backend"
     },
     {
       "name": "[arch] service reads the wall clock (dpp-repository)",
       "command": "./mvnw -q -B -ntp -pl dpp-repository clean test -Dtest=ArchitectureTest -DfailIfNoTests=false",
-      "file": "dpp-repository/src/main/java/demo/repo/service/ZzProbe.java",
-      "content": "package demo.repo.service;\n\nimport java.time.Instant;\n\npublic final class ZzProbe {\n    private ZzProbe() {}\n\n    public static Instant probe() {\n        return Instant.now();\n    }\n}\n",
+      "file": "dpp-repository/src/main/java/dpp/repository/service/ZzProbe.java",
+      "content": "package dpp.repository.service;\n\nimport java.time.Instant;\n\npublic final class ZzProbe {\n    private ZzProbe() {}\n\n    public static Instant probe() {\n        return Instant.now();\n    }\n}\n",
       "expect": "inject the Clock bean"
     },
     {
@@ -170,8 +170,8 @@
     {
       "name": "[control] a plain service class passes (dpp-repository)",
       "command": "./mvnw -q -B -ntp -pl dpp-repository clean test -Dtest=ArchitectureTest -DfailIfNoTests=false",
-      "file": "dpp-repository/src/main/java/demo/repo/service/ZzProbe.java",
-      "content": "package demo.repo.service;\n\npublic final class ZzProbe {\n    private ZzProbe() {}\n\n    public static String probe() {\n        return \"probe\";\n    }\n}\n"
+      "file": "dpp-repository/src/main/java/dpp/repository/service/ZzProbe.java",
+      "content": "package dpp.repository.service;\n\npublic final class ZzProbe {\n    private ZzProbe() {}\n\n    public static String probe() {\n        return \"probe\";\n    }\n}\n"
     },
     {
       "name": "[control] a plain service class passes (mock-eu-registry)",

@@ -1,5 +1,9 @@
 package dpp.repo.client;
 
+import dpp.api.client.exception.DppApiClientException;
+import dpp.api.client.exception.DppMappingClientException;
+import dpp.api.payloads.DppStatusCode;
+
 import com.fasterxml.jackson.databind.JsonNode;
 import dpp.repo.payloads.DppRepresentation;
 import org.junit.jupiter.api.Test;
@@ -83,7 +87,7 @@ class HttpDppRepoClientTest {
             assertEquals("dpp-1", client.createDpp(payload).getDigitalProductPassportId());
             assertEquals("chair", client.readDppById("dpp-1").getPayload().path("name").asText());
             assertEquals("updated", client.updateDppById("dpp-1", patch).getPayload().path("name").asText());
-            assertEquals(dpp.repo.payloads.DppStatusCode.SuccessNoContent, client.deleteDppById("dpp-1").getStatusCode());
+            assertEquals(dpp.api.payloads.DppStatusCode.SuccessNoContent, client.deleteDppById("dpp-1").getStatusCode());
             assertEquals(4, requestCount.get());
         }
     }
@@ -175,9 +179,9 @@ class HttpDppRepoClientTest {
                     respond(exchange, 200, "{\"statusCode\":\"Success\",\"payload\":[],\"message\":[]}"));
             DppRepoClient client = new HttpDppRepoClient(server.baseUrl());
 
-            assertThrows(dpp.repo.client.exception.DppApiClientException.class,
+            assertThrows(dpp.api.client.exception.DppApiClientException.class,
                     () -> client.readPublicDisclosure("missing"));
-            assertThrows(dpp.repo.client.exception.DppMappingClientException.class,
+            assertThrows(dpp.api.client.exception.DppMappingClientException.class,
                     () -> client.readPublicDisclosure("not-an-object"));
         }
     }

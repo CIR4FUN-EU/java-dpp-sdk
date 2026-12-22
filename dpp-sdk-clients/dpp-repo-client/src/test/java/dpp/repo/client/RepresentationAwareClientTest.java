@@ -1,8 +1,8 @@
 package dpp.repo.client;
 
 import com.fasterxml.jackson.databind.JsonNode;
-import dpp.repo.client.exception.DppHttpClientException;
-import dpp.repo.payloads.DppApiResponse;
+import dpp.api.client.exception.DppHttpClientException;
+import dpp.api.payloads.DppApiResponse;
 import dpp.repo.payloads.DppRepresentation;
 import org.junit.jupiter.api.Test;
 

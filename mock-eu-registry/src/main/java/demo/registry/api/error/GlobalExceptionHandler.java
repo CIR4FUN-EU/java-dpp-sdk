@@ -11,8 +11,8 @@ import demo.registry.config.*;
 import demo.registry.bootstrap.*;
 import demo.registry.error.*;
 
-import dpp.registry.payloads.DppApiResponse;
-import dpp.registry.payloads.DppStatusCode;
+import dpp.api.payloads.DppApiResponse;
+import dpp.api.payloads.DppStatusCode;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.http.HttpStatus;
