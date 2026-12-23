@@ -22,7 +22,7 @@ next minor version (0.x policy). Names, fields and JSON are unchanged unless sta
 - `DppRegistryClient.readDppByRegistryId(String)` and `readDppByDppId(String)` return
   `Optional<RegistryRecord>`, empty when the registry answers HTTP 404, and `readDppList()`
   returns `List<String>`. All three returned `DppApiResponse<JsonNode>` before.
-- The Repository demo service's Java package moved from `demo.repo` to `dpp.repository`
+- The Repository service's Java package moved from `demo.repo` to `dpp.repository`
   (main class `dpp.repository.DemoRepoApplication`). The HTTP API is unchanged.
 
 **Migration.** Maven coordinates of the clients stay the same; the new modules arrive
@@ -51,6 +51,8 @@ catches one type. Other repo and registry types (`DppRepresentation`, `RegisterD
 
 ### Changed
 
+- Documentation and diagrams now present `dpp-repository` as a configurable, deployable
+  service and `mock-eu-registry` as an integration mock. Code and behaviour are unchanged.
 - CI no longer builds plain branch pushes: `build.yml` and `probes.yml` run on pull requests (and
   by hand via `workflow_dispatch`), so a branch with an open PR is built once instead of twice.
   `main` is still built by `publish-images.yml` before anything is published, which now also
@@ -123,7 +125,7 @@ catches one type. Other repo and registry types (`DppRepresentation`, `RegisterD
 
 - Updated Java client endpoint guidance and the release/demo instructions for the current routes, security modes, representations, and image tags.
 
-## [0.6.0]
+## 0.6.0
 
 ### Breaking API and model changes
 
@@ -204,7 +206,7 @@ catches one type. Other repo and registry types (`DppRepresentation`, `RegisterD
 - Selected EN 18222 operations are a subset; full RFC 9535 paths, access control, backup/recovery, cross-repository interoperability and legal production certification are not supplied.
 - Model→batch→item inheritance and parent/child hierarchy management are intentionally deferred beyond this release; this does not alter `DppHeader.granularity` support.
 
-## [0.5.1] - 2026-08-06
+## 0.5.1 - 2026-08-06
 
 ### Fixed
 
@@ -219,7 +221,7 @@ catches one type. Other repo and registry types (`DppRepresentation`, `RegisterD
 - Bumped the monorepo, published module artifacts, runnable demo JARs, and
   maintained demo-image references from `0.5.0` to `0.5.1`.
 
-## [0.5.0] - 2026-07-14
+## 0.5.0 - 2026-07-14
 
 ### Changed
 - Bumped the monorepo and all published module artifacts from `0.4.0` to `0.5.0` for the breaking API and standards-alignment changes in this release.
@@ -230,7 +232,7 @@ catches one type. Other repo and registry types (`DppRepresentation`, `RegisterD
 - Updated root and module documentation for the Maven reactor, mock-service routes, runtime configuration, and supported implementation scope.
 - Corrected standards overclaims, registry payload wording, internal Docker build commands, stale version references, and guidance for the non-buildable `dpp-persistence` path.
 
-## [0.4.0] - 2026-07-02
+## 0.4.0 - 2026-07-02
 
 ### Added
 - Root-level `dpp-postgres` module for optional PostgreSQL persistence.
@@ -270,8 +272,6 @@ catches one type. Other repo and registry types (`DppRepresentation`, `RegisterD
 - Root README describing the monorepo split across the three modules.
 - Architecture diagram under `docs/`.
 
-[0.4.0]: https://github.com/CIR4FUN-EU/dpp-sdk/releases/tag/v0.4.0
-[0.5.0]: https://github.com/CIR4FUN-EU/dpp-sdk/releases/tag/v0.5.0
-[0.5.1]: https://github.com/CIR4FUN-EU/dpp-sdk/releases/tag/v0.5.1
-[0.3.0]: https://github.com/CIR4FUN-EU/dpp-sdk/releases/tag/v0.3.0
-[0.7.0]: https://github.com/CIR4FUN-EU/dpp-sdk/compare/v0.5.1...v0.7.0
+[Unreleased]: https://github.com/CIR4FUN-EU/java-dpp-sdk/compare/v0.7.0...HEAD
+[0.3.0]: https://github.com/CIR4FUN-EU/java-dpp-sdk/releases/tag/v0.3.0
+[0.7.0]: https://github.com/CIR4FUN-EU/java-dpp-sdk/releases/tag/v0.7.0
