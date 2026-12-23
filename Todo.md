@@ -49,4 +49,8 @@ CHANGELOG section and migration guide.
 - [ ] Optional: turn the duplicate-type scan into a CI check that fails when a byte-identical
       type appears in two modules, with the demo service plumbing (`CorrelationIdHolder`,
       `HealthPayload`) on an allowlist.
-- [ ] `build` is not yet a required status check on the `protect-main` ruleset.
+- [x] `build` is not yet a required status check on the `protect-main` ruleset.
+      → `verify` (GitHub Actions) is now required; branches must be up to date with `main`.
+- [ ] At v1.0.0: untrack `CLAUDE.md`, `Todo.md` and `docs/LINT_BACKLOG.md` and add them to
+      `.gitignore`. First drop the links to them from `CONTRIBUTING.md`, the POM comments and
+      `guardrail-probes.json`, then re-run the probes.

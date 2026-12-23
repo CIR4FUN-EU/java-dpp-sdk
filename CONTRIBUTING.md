@@ -36,7 +36,7 @@ README for module-specific setup.
 - that `dpp-datamodel`, `dpp-postgres`, `dpp-sdk-clients` and `dpp-auth` pull in no Spring;
 - one version per dependency (`dependencyConvergence`);
 - that `dpp-auth/consumer-fixture/*` still build against the SDK as published artifacts;
-- the layering of both demo services (`ArchitectureTest`): `api -> service -> repository`, the
+- the layering of both services (`ArchitectureTest`): `api -> service -> repository`, the
   web layer never naming a `repository` type (data both layers return is an SDK type; if none
   fits, add one to the owning SDK module instead of a service-local copy),
   a backend implementation wired only in `config`, no package cycles, no field injection, and
@@ -65,7 +65,7 @@ Maven publication process from that workflow.
   from examples alone.
 - Update `CHANGELOG.md` for user-visible behavior, public API, compatibility, or setup changes.
 - For focused validation, use the owning module's Maven Wrapper command and include required upstream modules with `-am`. For changes contained in one module, run its focused tests with required upstream modules; use the full root `clean verify` when a change spans modules.
-- Keep examples free of credentials and other secrets. Describe limitations accurately; demo services are not production deployments.
+- Keep examples free of credentials and other secrets. Describe limitations accurately; the mock registry is not a production deployment.
 
 ## Pull requests
 

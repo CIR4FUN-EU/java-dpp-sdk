@@ -1,15 +1,15 @@
 # DPP SDK (Java)
 
-Java 17 / Maven SDK for building, validating, serializing and exchanging Digital Product Passports. Contains an EN 18223-oriented core model, a typed Cir4Fun furniture profile, field-level EN 18239 access control, optional PostgreSQL persistence, generic HTTP clients, and demo repository and registry services.
+Java 17 / Maven SDK for building, validating, serializing and exchanging Digital Product Passports. Contains an EN 18223-oriented core model, a typed Cir4Fun furniture profile, field-level EN 18239 access control, optional PostgreSQL persistence, generic HTTP clients, a deployable repository service and a mock EU registry for integration.
 
 <p align="center">
   <img src="docs/dpp-sdk-components.drawio.png" width="520"
        alt="DPP SDK components: datamodels, access control, repository, registry, clients and example code as ready-made building blocks around your own business logic and UI">
 </p>
 
-The SDK gives you the datamodels, access policy, repository persistence, HTTP clients, a registry and runnable example code as ready-made blocks that plug together. Your business logic and UI are the only part you build yourself.
+The SDK gives you the datamodels, access policy, repository persistence, HTTP clients and a deployable repository service as ready-made blocks that plug together. Your business logic and UI are the only part you build yourself.
 
-The demo services are examples, not production deployments.
+`dpp-repository` is a configurable service you can deploy as is or extend. `mock-eu-registry` only simulates the EU registry so the integration flow can run end to end; it is not meant for deployment.
 
 Source and releases: [CIR4FUN-EU/java-dpp-sdk](https://github.com/CIR4FUN-EU/java-dpp-sdk) · [changelog](CHANGELOG.md) · [license](LICENSE) · [contributing](CONTRIBUTING.md) · [security policy](SECURITY.md)
 
@@ -93,11 +93,11 @@ The canonical passport belongs to `dpp-core`; `dpp4fun` supplies immutable typed
 | `dpp-postgres` | Optional PostgreSQL persistence, projections, lifecycle events | [README](dpp-postgres/README.md) |
 | `dpp-sdk-clients` | Model-independent repository and registry HTTP clients | [README](dpp-sdk-clients/README.md) |
 | `dpp-repository` | Repository API service with memory/PostgreSQL backends and secured mode | [README](dpp-repository/README.md) · [demo guide](dpp-repository/DEMO_GUIDE.md) |
-| `mock-eu-registry` | Mock registry API storing registration metadata | [README](mock-eu-registry/README.md) |
+| `mock-eu-registry` | Mock of the EU registry for local integration; stores registration metadata only | [README](mock-eu-registry/README.md) |
 | `integration-tests` | Test-only integration journeys across SDK, repository and registry | [README](integration-tests/README.md) |
 | `deploy` | Compose presets and Keycloak configuration for the demo stack | [README](deploy/README.md) |
 
-`dpp-repository`, `mock-eu-registry` and `deploy` are runnable reference code, not consumer libraries. For a working end-to-end flow — build a typed passport, validate, serialize, create/read/update/register over HTTP, with or without a token — see the [client README](dpp-sdk-clients/README.md).
+`dpp-repository`, `mock-eu-registry` and `deploy` are services and deployment configuration, not consumer libraries. For a working end-to-end flow — build a typed passport, validate, serialize, create/read/update/register over HTTP, with or without a token — see the [client README](dpp-sdk-clients/README.md).
 
 In secured mode the repository is an OAuth 2.0 resource server: every authenticated read is filtered to the fields the caller's EN 18239 roles may read, changes are accepted only within the caller's write grant, and anything not granted is denied, apart from explicitly public disclosure. The decisions live in `dpp-auth`, so the same policy can be reused outside this repository.
 

@@ -23,7 +23,7 @@
           <mxGeometry as="geometry" x="18" y="321" width="247" height="101" />
         </mxCell>
         <mxCell id="access" parent="1" vertex="1" value="&lt;b&gt;dpp-auth&lt;/b&gt;&lt;br&gt;Policy, public projection and leaf guard" style="rounded=1;whiteSpace=wrap;html=1;arcSize=8;fillColor=#FFFFFF;strokeColor=#287999;strokeWidth=1.5;verticalAlign=middle;align=center;spacingTop=0;fontSize=12;fontColor=#1A2B45;shadow=1;">
-          <mxGeometry as="geometry" x="35" y="355" width="213" height="49" />
+          <mxGeometry as="geometry" x="35" y="362" width="213" height="46" />
         </mxCell>
         <mxCell id="postgres" parent="1" vertex="1" value="dpp-postgres" style="rounded=1;whiteSpace=wrap;html=1;arcSize=4;fillColor=#FDECEA;strokeColor=#DB4437;strokeWidth=2;verticalAlign=top;fontSize=15;fontStyle=1;fontColor=#A52714;align=center;spacingTop=12;shadow=1;">
           <mxGeometry as="geometry" x="283" y="78" width="352" height="344" />
@@ -61,13 +61,16 @@
         <mxCell id="ac" parent="1" vertex="1" value="&lt;b&gt;dpp-api-client-common&lt;/b&gt;&lt;br&gt;Client exceptions and HTTP support" style="rounded=1;whiteSpace=wrap;html=1;arcSize=8;fillColor=#FFFFFF;strokeColor=#34A853;strokeWidth=1.5;verticalAlign=middle;align=center;spacingTop=0;fontSize=11;fontColor=#1A2B45;shadow=1;">
           <mxGeometry as="geometry" x="782" y="273" width="180" height="40" />
         </mxCell>
-        <mxCell id="applications" parent="1" vertex="1" value="Runnable reference services" style="rounded=1;whiteSpace=wrap;html=1;arcSize=4;fillColor=#F4ECFC;strokeColor=#A142F4;strokeWidth=2;verticalAlign=top;fontSize=15;fontStyle=1;fontColor=#7B1FA2;align=center;spacingTop=8;shadow=1;">
-          <mxGeometry as="geometry" x="18" y="453" width="1072" height="148" />
+        <mxCell id="applications" parent="1" vertex="1" value="Deployable repository service" style="rounded=1;whiteSpace=wrap;html=1;arcSize=4;fillColor=#F4ECFC;strokeColor=#A142F4;strokeWidth=2;verticalAlign=top;fontSize=15;fontStyle=1;fontColor=#7B1FA2;align=center;spacingTop=8;shadow=1;">
+          <mxGeometry as="geometry" x="18" y="453" width="820" height="148" />
         </mxCell>
         <mxCell id="repository" parent="1" vertex="1" value="&lt;b&gt;dpp-repository&lt;/b&gt;&lt;br&gt;Canonical revisions · Core or DPP4Fun · JWT boundary in required mode&lt;br&gt;&lt;b&gt;Direct SDK dependencies&lt;/b&gt; · dpp4fun, dpp-auth, dpp-repo-payloads&lt;br&gt;dpp4fun-postgres, dpp-postgres-core and dpp-postgres-events" style="rounded=1;whiteSpace=wrap;html=1;arcSize=8;fillColor=#FFFFFF;strokeColor=#A142F4;strokeWidth=1.5;verticalAlign=middle;align=center;spacingTop=0;fontSize=12;fontColor=#1A2B45;shadow=1;">
-          <mxGeometry as="geometry" x="260" y="488" width="580" height="92" />
+          <mxGeometry as="geometry" x="260" y="488" width="560" height="92" />
         </mxCell>
-        <mxCell id="registry" parent="1" vertex="1" value="&lt;b&gt;mock-eu-registry&lt;/b&gt;&lt;br&gt;Registration metadata only&lt;br&gt;Direct dependency · dpp-registry-payloads" style="rounded=1;whiteSpace=wrap;html=1;arcSize=8;fillColor=#FFFFFF;strokeColor=#A142F4;strokeWidth=1.5;verticalAlign=middle;align=center;spacingTop=0;fontSize=12;fontColor=#1A2B45;shadow=1;">
+        <mxCell id="mock-panel" parent="1" vertex="1" value="Integration mock" style="rounded=1;whiteSpace=wrap;html=1;arcSize=4;fillColor=#F4F4F4;strokeColor=#60708B;strokeWidth=2;dashed=1;dashPattern=6 4;verticalAlign=top;fontSize=15;fontStyle=1;fontColor=#24364F;align=left;spacingLeft=12;spacingTop=8;shadow=1;">
+          <mxGeometry as="geometry" x="850" y="453" width="240" height="148" />
+        </mxCell>
+        <mxCell id="registry" parent="1" vertex="1" value="&lt;b&gt;mock-eu-registry&lt;/b&gt;&lt;br&gt;Simulates the EU registry for integration&lt;br&gt;Direct dependency · dpp-registry-payloads" style="rounded=1;whiteSpace=wrap;html=1;arcSize=8;fillColor=#FFFFFF;strokeColor=#60708B;strokeWidth=1.5;verticalAlign=middle;align=center;spacingTop=0;fontSize=12;fontColor=#1A2B45;shadow=1;">
           <mxGeometry as="geometry" x="862" y="488" width="210" height="92" />
         </mxCell>
         <mxCell id="issuer" parent="1" vertex="1" value="&lt;b&gt;Configured identity provider&lt;/b&gt;&lt;br&gt;JWKS in required mode · local Keycloak example" style="rounded=1;whiteSpace=wrap;html=1;arcSize=8;fillColor=#F4F4F4;strokeColor=#60708B;strokeWidth=1.5;align=center;verticalAlign=middle;fontSize=12;fontColor=#24364F;">
@@ -130,16 +133,16 @@
         <mxCell id="gc-ac" parent="1" edge="1" source="gc" target="ac" style="edgeStyle=orthogonalEdgeStyle;rounded=1;html=1;endArrow=block;endFill=1;strokeWidth=1.5;strokeColor=#34A853;exitX=0.1;exitY=0;entryX=0.64;entryY=1;" value="">
           <mxGeometry as="geometry" relative="1" />
         </mxCell>
-        <mxCell id="rc-http" parent="1" edge="1" source="rc" target="repository" style="edgeStyle=orthogonalEdgeStyle;rounded=1;html=1;endArrow=block;endFill=1;strokeWidth=1.5;strokeColor=#60708B;dashed=1;dashPattern=6 4;exitX=0.5;exitY=1;entryX=0.878;entryY=0;" value="">
+        <mxCell id="rc-http" parent="1" edge="1" source="rc" target="repository" style="edgeStyle=orthogonalEdgeStyle;rounded=1;html=1;endArrow=block;endFill=1;strokeWidth=1.5;strokeColor=#60708B;dashed=1;dashPattern=6 4;exitX=0.5;exitY=1;entryX=0.909;entryY=0;" value="">
           <mxGeometry as="geometry" relative="1" />
         </mxCell>
-        <mxCell id="gc-http" parent="1" edge="1" source="gc" target="registry" style="edgeStyle=orthogonalEdgeStyle;rounded=1;html=1;endArrow=block;endFill=1;strokeWidth=1.5;strokeColor=#60708B;dashed=1;dashPattern=6 4;exitX=0.5;exitY=1;entryX=0.54;entryY=0;" value="">
+        <mxCell id="gc-http" parent="1" edge="1" source="gc" target="registry" style="edgeStyle=orthogonalEdgeStyle;rounded=1;html=1;endArrow=block;endFill=1;strokeWidth=1.5;strokeColor=#60708B;dashed=1;dashPattern=6 4;exitX=0.75;exitY=1;entryX=0.767;entryY=0;" value="">
           <mxGeometry as="geometry" relative="1" />
         </mxCell>
-        <mxCell id="repo-jwks" parent="1" edge="1" source="repository" target="issuer" style="edgeStyle=orthogonalEdgeStyle;rounded=1;html=1;endArrow=block;endFill=1;strokeWidth=1.5;strokeColor=#60708B;dashed=1;dashPattern=6 4;exitX=0.083;exitY=1;entryX=0.5;entryY=0;" value="">
+        <mxCell id="repo-jwks" parent="1" edge="1" source="repository" target="issuer" style="edgeStyle=orthogonalEdgeStyle;rounded=1;html=1;endArrow=block;endFill=1;strokeWidth=1.5;strokeColor=#60708B;dashed=1;dashPattern=6 4;exitX=0.0857;exitY=1;entryX=0.5;entryY=0;" value="">
           <mxGeometry as="geometry" relative="1" />
         </mxCell>
-        <mxCell id="repo-jdbc" parent="1" edge="1" source="repository" target="rdb" style="edgeStyle=orthogonalEdgeStyle;rounded=1;html=1;endArrow=block;endFill=1;strokeWidth=1.5;strokeColor=#60708B;dashed=1;dashPattern=6 4;exitX=0.611;exitY=1;entryX=0.5;entryY=0;" value="">
+        <mxCell id="repo-jdbc" parent="1" edge="1" source="repository" target="rdb" style="edgeStyle=orthogonalEdgeStyle;rounded=1;html=1;endArrow=block;endFill=1;strokeWidth=1.5;strokeColor=#60708B;dashed=1;dashPattern=6 4;exitX=0.633;exitY=1;entryX=0.5;entryY=0;" value="">
           <mxGeometry as="geometry" relative="1" />
         </mxCell>
         <mxCell id="reg-jdbc" parent="1" edge="1" source="registry" target="gdb" style="edgeStyle=orthogonalEdgeStyle;rounded=1;html=1;endArrow=block;endFill=1;strokeWidth=1.5;strokeColor=#60708B;dashed=1;dashPattern=6 4;exitX=0.52;exitY=1;entryX=0.5;entryY=0;" value="">
@@ -216,10 +219,10 @@
         <mxCell id="vmjpM6KVPh2nCcG-q4Yk-21" value="" style="shape=mxgraph.basic.partConcEllipse;startAngle=0.1500;endAngle=0.2500;arcWidth=0.4634;fillColor=#A142F4;strokeColor=#1A2B45;strokeWidth=3;html=1;" parent="1" vertex="1">
           <mxGeometry x="390" y="370" width="820" height="820" as="geometry" />
         </mxCell>
-        <mxCell id="vmjpM6KVPh2nCcG-q4Yk-22" value="Reference apps" style="text;html=1;align=center;verticalAlign=middle;whiteSpace=wrap;fontSize=26;fontColor=#7B1FA2;fontStyle=1;" parent="1" vertex="1">
+        <mxCell id="vmjpM6KVPh2nCcG-q4Yk-22" value="Repository service" style="text;html=1;align=center;verticalAlign=middle;whiteSpace=wrap;fontSize=26;fontColor=#7B1FA2;fontStyle=1;" parent="1" vertex="1">
           <mxGeometry x="1194" y="581" width="220" height="70" as="geometry" />
         </mxCell>
-        <mxCell id="vmjpM6KVPh2nCcG-q4Yk-23" value="dpp-repository&lt;br&gt;mock-eu-registry" style="text;html=1;align=center;verticalAlign=middle;whiteSpace=wrap;fontSize=19;fontColor=#FFFFFF;fontStyle=1;" parent="1" vertex="1">
+        <mxCell id="vmjpM6KVPh2nCcG-q4Yk-23" value="dpp-repository" style="text;html=1;align=center;verticalAlign=middle;whiteSpace=wrap;fontSize=19;fontColor=#FFFFFF;fontStyle=1;" parent="1" vertex="1">
           <mxGeometry x="1010" y="643" width="180" height="80" as="geometry" />
         </mxCell>
         <mxCell id="vmjpM6KVPh2nCcG-q4Yk-24" value="" style="ellipse;html=1;fillColor=#FFFFFF;strokeColor=#1A2B45;strokeWidth=3;" parent="1" vertex="1">
@@ -252,13 +255,13 @@
         <mxCell id="vmjpM6KVPh2nCcG-q4Yk-33" value="Datamodels" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#4285F4;strokeColor=#1A2B45;strokeWidth=2;fontColor=#FFFFFF;fontSize=20;fontStyle=1;" parent="vmjpM6KVPh2nCcG-q4Yk-28" vertex="1">
           <mxGeometry x="606" y="180" width="172" height="80" as="geometry" />
         </mxCell>
-        <mxCell id="vmjpM6KVPh2nCcG-q4Yk-34" value="Optional apps" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#A142F4;strokeColor=#1A2B45;strokeWidth=2;fontColor=#FFFFFF;fontSize=20;fontStyle=1;" parent="vmjpM6KVPh2nCcG-q4Yk-28" vertex="1">
+        <mxCell id="vmjpM6KVPh2nCcG-q4Yk-34" value="Repository service" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#A142F4;strokeColor=#1A2B45;strokeWidth=2;fontColor=#FFFFFF;fontSize=20;fontStyle=1;" parent="vmjpM6KVPh2nCcG-q4Yk-28" vertex="1">
           <mxGeometry x="798" y="180" width="172" height="80" as="geometry" />
         </mxCell>
-        <mxCell id="vmjpM6KVPh2nCcG-q4Yk-35" value="Reuse the libraries and adapt the reference applications as needed" style="text;html=1;align=center;verticalAlign=middle;whiteSpace=wrap;fontSize=18;fontStyle=2;fontColor=#1A2B45;" parent="vmjpM6KVPh2nCcG-q4Yk-28" vertex="1">
+        <mxCell id="vmjpM6KVPh2nCcG-q4Yk-35" value="Reuse the libraries, then deploy or extend the repository service" style="text;html=1;align=center;verticalAlign=middle;whiteSpace=wrap;fontSize=18;fontStyle=2;fontColor=#1A2B45;" parent="vmjpM6KVPh2nCcG-q4Yk-28" vertex="1">
           <mxGeometry x="30" y="270" width="940" height="40" as="geometry" />
         </mxCell>
-        <mxCell id="support-resources" value="&lt;b&gt;Supporting resources&lt;/b&gt; &amp;nbsp; · &amp;nbsp; examples and integration tests &amp;nbsp; · &amp;nbsp; Compose and Postman" style="rounded=1;html=1;whiteSpace=wrap;fillColor=#FCF5DE;strokeColor=#F9AB00;fontColor=#1A2B45;fontSize=22;strokeWidth=2;" parent="1" vertex="1">
+        <mxCell id="support-resources" value="&lt;b&gt;Supporting resources&lt;/b&gt; &amp;nbsp; · &amp;nbsp; examples and integration tests &amp;nbsp; · &amp;nbsp; mock EU registry &amp;nbsp; · &amp;nbsp; Compose and Postman" style="rounded=1;html=1;whiteSpace=wrap;fillColor=#FCF5DE;strokeColor=#F9AB00;fontColor=#1A2B45;fontSize=19;strokeWidth=2;" parent="1" vertex="1">
           <mxGeometry as="geometry" x="300" y="1530" width="1000" height="70" />
         </mxCell>
       </root>

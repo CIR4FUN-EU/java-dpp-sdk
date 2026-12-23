@@ -1,6 +1,6 @@
 # Mock EU Registry Service
 
-This Spring Boot application implements the registration and metadata lookup used by the local integration flow. It stores registration metadata, including the supplied repository URL. It neither contacts the repository nor stores or validates passport content.
+This Spring Boot application implements the registration and metadata lookup used by the local integration flow. It stores registration metadata, including the supplied repository URL. It neither contacts the repository nor stores or validates passport content. It is a mock that simulates the EU registry for integration, not a registry to deploy.
 
 ```mermaid
 flowchart LR

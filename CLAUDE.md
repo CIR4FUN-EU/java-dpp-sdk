@@ -68,8 +68,9 @@ Keep a change in the module that owns the behaviour:
 | `mock-eu-registry` | The registry service API (Spring). Returns SDK types directly; it has no model package of its own |
 | `integration-tests` | Cross-module journeys only |
 
-`dpp-repository` and `mock-eu-registry` are demo services, not production deployments. The
-libraries are the product.
+`dpp-repository` is a configurable, deployable service built on the SDK libraries.
+`mock-eu-registry` only simulates the EU registry for integration; it is not a deployment target.
+The libraries are the product.
 
 ## Docker, and what "green" means
 
