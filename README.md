@@ -11,6 +11,8 @@ The SDK gives you the datamodels, access policy, repository persistence, HTTP cl
 
 `dpp-repository` is a configurable service you can deploy as is or extend. `mock-eu-registry` only simulates the EU registry so the integration flow can run end to end; it is not meant for deployment.
 
+The SDK is developed in [Cir4Fun](https://cir4fun.eu), a Horizon Europe project that moves the furniture sector towards circularity through Digital Product Passports and EcoDesign ([CORDIS 101182081](https://cordis.europa.eu/project/id/101182081)). [c4f-project-main](https://github.com/CIR4FUN-EU/c4f-project-main) links to the project's other repositories, including the [Python SDK](https://github.com/CIR4FUN-EU/python-dpp-sdk), the [DPP4Fun data models](https://github.com/CIR4FUN-EU/DPP4Fun) and the [public deliverables](https://github.com/CIR4FUN-EU/c4f-project-deliverables).
+
 Source and releases: [CIR4FUN-EU/java-dpp-sdk](https://github.com/CIR4FUN-EU/java-dpp-sdk) · [changelog](CHANGELOG.md) · [license](LICENSE) · [contributing](CONTRIBUTING.md) · [security policy](SECURITY.md)
 
 ## Standards alignment
@@ -124,3 +126,14 @@ The [changelog](CHANGELOG.md) lists what each release changed.
 | Shared by both clients (transitive) | `dpp.client:dpp-api-payloads`, `dpp.client:dpp-api-client-common` |
 
 The module READMEs show which to pick and give usage examples. `./mvnw clean install` resolves them from this checkout.
+
+## Funding acknowledgement
+
+<picture>
+  <source media="(prefers-color-scheme: dark)" srcset="docs/eu-funded-by-neg.png">
+  <img src="docs/eu-funded-by-pos.png" width="300" alt="Funded by the European Union">
+</picture>
+
+This project has received funding from the European Union’s Horizon Europe research and innovation programme under grant agreement No 101182081. Views and opinions expressed are however those of the author(s) only and do not necessarily reflect those of the European Union or the European Research Executive Agency (REA). Neither the European Union nor the granting authority can be held responsible for them.
+
+This work has received funding from the Swiss State Secretariat for Education, Research and Innovation (SERI).
